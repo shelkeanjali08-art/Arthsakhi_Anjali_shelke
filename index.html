@@ -78,6 +78,13 @@
     .chat-window-animate {
       animation: chatSlideUp 0.25s ease-out forwards;
     }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+    }
+    .mic-recording {
+      animation: micPulse 1.5s infinite;
+    }
     html[lang="mr"] body, html[lang="hi"] body, html[lang="gu"] body, html[lang="ta"] body, html[lang="bn"] body {
       line-height: 1.75;
     }
@@ -745,10 +752,11 @@
     </div>
   </section>
 
-  <!-- ================= FLOATING CHATBOT WIDGET ================= -->
+  <!-- ================= FLOATING AI CHATBOT WIDGET (GEMINI POWERED) ================= -->
   <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
-    <div id="floatingChatWindow" class="hidden chat-window-animate mb-3 w-[340px] sm:w-[395px] h-[510px] max-h-[80vh] bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col">
-      <div class="bg-gradient-to-r from-indigo-900 via-slate-900 to-emerald-900 p-4 text-white flex items-center justify-between">
+    <div id="floatingChatWindow" class="hidden chat-window-animate mb-3 w-[340px] sm:w-[400px] h-[540px] max-h-[82vh] bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col">
+      <!-- Chat Header -->
+      <div class="bg-gradient-to-r from-indigo-900 via-slate-900 to-emerald-900 p-4 text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
             <i class="fa-solid fa-hand-holding-dollar text-base"></i>
@@ -756,42 +764,39 @@
           <div>
             <div class="flex items-center gap-1.5">
               <h3 class="font-bold text-sm text-white">Ask ArthSakhi</h3>
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="chatModeBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                ● Gemini AI
+              </span>
             </div>
-            <p class="text-[11px] text-slate-300">6 Languages • EN / मराठी / हिंदी / ગુજરાતી / தமிழ் / বাংলা</p>
+            <p class="text-[11px] text-slate-300">Synced: <span id="chatLangLabel" class="font-semibold text-emerald-300">English</span></p>
           </div>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1">
+          <button type="button" onclick="toggleApiKeyModal()" title="Gemini API Key Settings" class="text-xs text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-lg cursor-pointer"><i class="fa-solid fa-gear text-xs"></i></button>
           <button type="button" onclick="clearChatHistory()" title="Clear Chat" class="text-xs text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-lg cursor-pointer"><i class="fa-solid fa-rotate-right text-xs"></i></button>
           <button type="button" onclick="toggleChatWidget()" title="Minimize" class="text-xs text-slate-300 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-lg cursor-pointer"><i class="fa-solid fa-chevron-down text-xs"></i></button>
         </div>
       </div>
 
+      <!-- Chat Messages -->
       <div id="chatMessages" class="flex-1 p-4 overflow-y-auto space-y-3.5 bg-slate-50 text-xs">
-        <div class="flex items-start gap-2.5">
-          <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5"><i class="fa-solid fa-hand-holding-dollar"></i></div>
-          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm p-3.5 text-slate-800 shadow-sm max-w-[85%] leading-relaxed space-y-2">
-            <p><strong>Namaste! I'm ArthSakhi 2.0</strong> 👋 Ask me in English, मराठी, हिंदी, ગુજરાતી, தமிழ், or বাংলা:</p>
-            <div class="flex flex-wrap gap-1.5 pt-1">
-              <button type="button" onclick="quickPrompt('What is Allocation Diagnostic?')" class="text-[11px] bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer">📊 Allocation Diagnostic?</button>
-              <button type="button" onclick="quickPrompt('UPI सुरक्षा नियम मराठीत सांगा')" class="text-[11px] bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer">🛡️ UPI सुरक्षा (मराठी)</button>
-              <button type="button" onclick="quickPrompt('આપાતકાલીન ફંડ શું છે?')" class="text-[11px] bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer">🚨 આપાતકાલીન ફંડ (ગુજરાતી)</button>
-              <button type="button" onclick="quickPrompt('அவசர நிதி என்றால் என்ன?')" class="text-[11px] bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer">💰 அவசர நிதி (தமிழ்)</button>
-              <button type="button" onclick="quickPrompt('জরুরি তহবিল কী?')" class="text-[11px] bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer">🏦 জরুরি তহবিল (বাংলা)</button>
-            </div>
-          </div>
-        </div>
+        <!-- Dynamically populated based on selected language -->
       </div>
 
-      <div class="p-3 bg-white border-t border-slate-200">
-        <form id="chatForm" onsubmit="handleChatSubmit(event)" class="flex gap-2">
-          <input type="text" id="chatInput" placeholder="Ask in your preferred language..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs bg-slate-50" autocomplete="off" required>
-          <button type="submit" id="chatSubmitBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs cursor-pointer"><i class="fa-solid fa-paper-plane"></i></button>
+      <!-- Chat Input Form with Voice Input -->
+      <div class="p-3 bg-white border-t border-slate-200 shrink-0">
+        <form id="chatForm" onsubmit="handleChatSubmit(event)" class="flex items-center gap-1.5">
+          <button type="button" id="voiceBtn" onclick="toggleVoiceInput()" title="Speak your question" class="p-2.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 border border-slate-200 transition shrink-0 cursor-pointer">
+            <i id="voiceIcon" class="fa-solid fa-microphone text-xs"></i>
+          </button>
+          <input type="text" id="chatInput" placeholder="Ask in English..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs bg-slate-50" autocomplete="off" required>
+          <button type="submit" id="chatSubmitBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs cursor-pointer disabled:opacity-50"><i class="fa-solid fa-paper-plane"></i></button>
         </form>
-        <p class="mt-1.5 text-[10px] text-center text-slate-400">Educational rule-based guide • Never share bank PIN/OTP</p>
+        <p class="mt-1.5 text-[10px] text-center text-slate-400">Educational AI Mentor • Never share bank PIN/OTP</p>
       </div>
     </div>
 
+    <!-- Floating Launcher Button -->
     <button type="button" id="chatLauncherBtn" onclick="toggleChatWidget()" class="group flex items-center gap-2.5 bg-gradient-to-r from-emerald-600 to-indigo-700 hover:from-emerald-500 hover:to-indigo-600 text-white px-4 py-3.5 rounded-full shadow-xl shadow-indigo-900/25 transition-all transform hover:scale-105 cursor-pointer">
       <div class="relative flex items-center justify-center">
         <i id="launcherIcon" class="fa-solid fa-comments text-lg"></i>
@@ -809,6 +814,24 @@
     <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative border border-slate-200 max-h-[90vh] overflow-y-auto">
       <button type="button" onclick="closeDetailModal()" class="absolute top-5 right-5 text-slate-500 hover:text-slate-800 text-xl w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center cursor-pointer">&times;</button>
       <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: GEMINI API KEY SETTINGS ================= -->
+  <div id="apiKeyModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative border border-slate-200">
+      <button type="button" onclick="toggleApiKeyModal()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
+      <h3 class="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
+        <i class="fa-solid fa-key text-indigo-600"></i> Gemini AI Key (Optional)
+      </h3>
+      <p class="text-xs text-slate-500 mb-4">
+        Paste your own Google Gemini API key to connect live AI, or leave blank to use the built-in environment / fallback guide.
+      </p>
+      <input type="password" id="geminiApiKeyInput" placeholder="Paste Gemini API key (AIzaSy...)" class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 font-mono bg-slate-50 mb-4">
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="clearSavedApiKey()" class="px-3 py-2 text-xs font-semibold text-rose-600 rounded-xl hover:bg-rose-50 cursor-pointer">Clear</button>
+        <button type="button" onclick="saveApiKeyFromModal()" class="px-5 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl cursor-pointer">Save Key</button>
+      </div>
     </div>
   </div>
 
@@ -1044,6 +1067,7 @@
         }
       });
       renderModulesGrid();
+      syncChatbotLanguage(lang);
       const langNames = { en: 'English', mr: 'मराठी', hi: 'हिंदी', gu: 'ગુજરાતી', ta: 'தமிழ்', bn: 'বাংলা' };
       showToast(`Language changed to ${langNames[lang] || lang}`);
     }
@@ -1103,1079 +1127,155 @@
       {
         id: 1, lvl: 'Beginner', toolLink: '#financial-health', ans: 0,
         content: {
-          en: {
-            title: '1. Financial Literacy Fundamentals',
-            meaning: 'Knowing how to earn, track, save, protect, and grow money safely.',
-            why: 'Empowers women to handle daily needs and emergencies with independence.',
-            how: 'Track cashflow, separate needs from wants, and keep savings in your own bank account.',
-            example: 'Sunita saved ₹500/month in her own account and built ₹6,000 in 1 year.',
-            mistake: 'Waiting for a large income before starting to track or save.',
-            action: 'Check your bank passbook and list your top 3 expenses this week.',
-            toolName: 'Try Allocation Diagnostic',
-            q: 'What is the first step toward financial independence?',
-            opts: ['Tracking cashflow & building basic savings control', 'Taking high-interest loans']
-          },
-          mr: {
-            title: '१. आर्थिक साक्षरतेची मूलतत्त्वे',
-            meaning: 'पैसे सुरक्षितपणे कसे कमवावेत, हिशोब ठेवावा, बचत करावी आणि वाढवावेत याचे ज्ञान.',
-            why: 'महिलांना दैनंदिन गरजा आणि आणीबाणीच्या प्रसंगी स्वतंत्रपणे निर्णय घेण्यास सक्षम बनवते.',
-            how: 'उत्पन्न व खर्चाची नोंद ठेवा, गरजा आणि हौस वेगळ्या करा आणि स्वतःच्या खात्यात बचत ठेवा.',
-            example: 'सुनीताने स्वतःच्या खात्यात दरमहा ₹५०० बचत करून १ वर्षात ₹६,००० जमा केले.',
-            mistake: 'बचत सुरू करण्यासाठी मोठा पगार येण्याची वाट पाहणे.',
-            action: 'तुमचे बँक पासबुक तपासा आणि या आठवड्यातील टॉप ३ खर्चांची यादी करा.',
-            toolName: 'खर्च निदान तपासा',
-            q: 'आर्थिक स्वातंत्र्याकडे पहिले पाऊल कोणते आहे?',
-            opts: ['खर्चाचा हिशोब ठेवणे आणि मूलभूत बचतीवर नियंत्रण ठेवणे', 'जास्त व्याजाचे कर्ज घेणे']
-          },
-          hi: {
-            title: '१. वित्तीय साक्षरता की मूल बातें',
-            meaning: 'पैसा सुरक्षित रूप से कमाने, हिसाब रखने, बचाने और बढ़ाने की समझ।',
-            why: 'महिलाओं को दैनिक जरूरतों और आपात स्थिति में आत्मनिर्भर बनाता है।',
-            how: 'आय-व्यय का हिसाब रखें, जरूरत और इच्छा में अंतर करें और अपने बैंक खाते में बचत रखें।',
-            example: 'सुनीता ने अपने खाते में हर महीने ₹500 बचाकर 1 साल में ₹6,000 जमा किए।',
-            mistake: 'बचत शुरू करने के लिए बड़ी आय का इंतजार करना।',
-            action: 'अपनी बैंक पासबुक जांचें और इस सप्ताह के शीर्ष 3 खर्चों की सूची बनाएं।',
-            toolName: 'खर्च जांच शुरू करें',
-            q: 'आर्थिक आत्मनिर्भरता की ओर पहला कदम क्या है?',
-            opts: ['आय-व्यय का हिसाब रखना और बुनियादी बचत शुरू करना', 'ऊंचे ब्याज पर कर्ज लेना']
-          },
-          gu: {
-            title: '૧. નાણાકીય સાક્ષરતાના મૂળભૂત સિદ્ધાંતો',
-            meaning: 'પૈસા સુરક્ષિત રીતે કેવી રીતે કમાવા, હિસાબ રાખવો, બચાવવા અને વધારવા તેની સમજ.',
-            why: 'મહિલાઓને દૈનિક જરૂરિયાતો અને કટોકટીમાં આત્મનિર્ભર બનાવે છે.',
-            how: 'આવક-જાવકનો હિસાબ રાખો, જરૂરિયાત અને શોખ અલગ કરો અને પોતાના ખાતામાં બચત કરો.',
-            example: 'સુનિતાએ પોતાના ખાતામાં દર મહિને ₹૫૦૦ બચાવીને ૧ વર્ષમાં ₹૬,૦૦૦ જમા કર્યા.',
-            mistake: 'બચત શરૂ કરવા માટે મોટી આવકની રાહ જોવી.',
-            action: 'તમારી બેંક પાસબુક તપાસો અને આ અઠવાડિયાના મુખ્ય ૩ ખર્ચની યાદી બનાવો.',
-            toolName: 'ખર્ચ નિદાન તપાસો',
-            q: 'આર્થિક સ્વતંત્રતા તરફનું પ્રથમ પગલું કયું છે?',
-            opts: ['ખર્ચનો હિસાબ રાખવો અને પાયાની બચત શરૂ કરવી', 'ઊંચા વ્યાજે લોન લેવી']
-          },
-          ta: {
-            title: '1. நிதி கல்வியறிவின் அடிப்படைகள்',
-            meaning: 'பணத்தை பாதுகாப்பாக சம்பாதிப்பது, கணக்கிடுவது, சேமிப்பது மற்றும் வளர்ப்பது பற்றிய அறிவு.',
-            why: 'அன்றாட தேவைகள் மற்றும் அவசரநிலைகளை பெண்கள் சுயாதீனமாக கையாள உதவுகிறது.',
-            how: 'வரவு-செலவை கண்காணித்து, தேவைகளையும் விருப்பங்களையும் பிரித்து, உங்கள் வங்கிக் கணக்கில் சேமியுங்கள்.',
-            example: 'சுனிதா மாதம் ₹500 சேமித்து 1 ஆண்டில் ₹6,000 சேர்த்தார்.',
-            mistake: 'சேமிப்பைத் தொடங்க பெரிய வருமானத்திற்காக காத்திருப்பது.',
-            action: 'உங்கள் வங்கி பாஸ்புக்கை சரிபார்த்து இந்த வாரத்தின் முக்கிய 3 செலவுகளை பட்டியலிடுங்கள்.',
-            toolName: 'செலவு ஆய்வை முயற்சிக்கவும்',
-            q: 'நிதி சுதந்திரத்திற்கான முதல் படி எது?',
-            opts: ['பணப்புழக்கத்தை கண்காணித்தல் மற்றும் அடிப்படை சேமிப்பை தொடங்குதல்', 'அதிக வட்டிக்கு கடன் வாங்குதல்']
-          },
-          bn: {
-            title: '১. আর্থিক সাক্ষরতার মূল বিষয়সমূহ',
-            meaning: 'নিরাপদে অর্থ উপার্জন, হিসাব রাখা, সঞ্চয় এবং বৃদ্ধি করার জ্ঞান।',
-            why: 'নারীদের দৈনন্দিন প্রয়োজন এবং জরুরি অবস্থায় স্বাধীনভাবে সিদ্ধান্ত নিতে সাহায্য করে।',
-            how: 'আয়-ব্যয়ের হিসাব রাখুন, প্রয়োজন ও শখের পার্থক্য বুঝুন এবং নিজের ব্যাংক অ্যাকাউন্টে সঞ্চয় করুন।',
-            example: 'সুনীতা নিজের অ্যাকাউন্টে মাসে ₹৫০০ জমিয়ে ১ বছরে ₹৬,০০০ সঞ্চয় করেছেন।',
-            mistake: 'সঞ্চয় শুরু করার জন্য বড় আয়ের অপেক্ষা করা।',
-            action: 'আপনার ব্যাংকের পাসবুক দেখুন এবং এই সপ্তাহের প্রধান ৩টি খরচের তালিকা তৈরি করুন।',
-            toolName: 'ব্যয় বিশ্লেষণ দেখুন',
-            q: 'আর্থিক স্বাধীনতার প্রথম পদক্ষেপ কোনটি?',
-            opts: ['আয়-ব্যয়ের হিসাব রাখা এবং সাধারণ সঞ্চয় শুরু করা', 'উচ্চ সুদে ঋণ নেওয়া']
-          }
+          en: { title: '1. Financial Literacy Fundamentals', meaning: 'Knowing how to earn, track, save, protect, and grow money safely.', why: 'Empowers women to handle daily needs and emergencies with independence.', how: 'Track cashflow, separate needs from wants, and keep savings in your own bank account.', example: 'Sunita saved ₹500/month in her own account and built ₹6,000 in 1 year.', mistake: 'Waiting for a large income before starting to track or save.', action: 'Check your bank passbook and list your top 3 expenses this week.', toolName: 'Try Allocation Diagnostic', q: 'What is the first step toward financial independence?', opts: ['Tracking cashflow & building basic savings control', 'Taking high-interest loans'] },
+          mr: { title: '१. आर्थिक साक्षरतेची मूलतत्त्वे', meaning: 'पैसे सुरक्षितपणे कसे कमवावेत, हिशोब ठेवावा, बचत करावी आणि वाढवावेत याचे ज्ञान.', why: 'महिलांना दैनंदिन गरजा आणि आणीबाणीच्या प्रसंगी स्वतंत्रपणे निर्णय घेण्यास सक्षम बनवते.', how: 'उत्पन्न व खर्चाची नोंद ठेवा, गरजा आणि हौस वेगळ्या करा आणि स्वतःच्या खात्यात बचत ठेवा.', example: 'सुनीताने स्वतःच्या खात्यात दरमहा ₹५०० बचत करून १ वर्षात ₹६,००० जमा केले.', mistake: 'बचत सुरू करण्यासाठी मोठा पगार येण्याची वाट पाहणे.', action: 'तुमचे बँक पासबुक तपासा आणि या आठवड्यातील टॉप ३ खर्चांची यादी करा.', toolName: 'खर्च निदान तपासा', q: 'आर्थिक स्वातंत्र्याकडे पहिले पाऊल कोणते आहे?', opts: ['खर्चाचा हिशोब ठेवणे आणि मूलभूत बचतीवर नियंत्रण ठेवणे', 'जास्त व्याजाचे कर्ज घेणे'] },
+          hi: { title: '१. वित्तीय साक्षरता की मूल बातें', meaning: 'पैसा सुरक्षित रूप से कमाने, हिसाब रखने, बचाने और बढ़ाने की समझ।', why: 'महिलाओं को दैनिक जरूरतों और आपात स्थिति में आत्मनिर्भर बनाता है।', how: 'आय-व्यय का हिसाब रखें, जरूरत और इच्छा में अंतर करें और अपने बैंक खाते में बचत रखें।', example: 'सुनीता ने अपने खाते में हर महीने ₹500 बचाकर 1 साल में ₹6,000 जमा किए।', mistake: 'बचत शुरू करने के लिए बड़ी आय का इंतजार करना।', action: 'अपनी बैंक पासबुक जांचें और इस सप्ताह के शीर्ष 3 खर्चों की सूची बनाएं।', toolName: 'खर्च जांच शुरू करें', q: 'आर्थिक आत्मनिर्भरता की ओर पहला कदम क्या है?', opts: ['आय-व्यय का हिसाब रखना और बुनियादी बचत शुरू करना', 'ऊंचे ब्याज पर कर्ज लेना'] },
+          gu: { title: '૧. નાણાકીય સાક્ષરતાના મૂળભૂત સિદ્ધાંતો', meaning: 'પૈસા સુરક્ષિત રીતે કેવી રીતે કમાવા, હિસાબ રાખવો, બચાવવા અને વધારવા તેની સમજ.', why: 'મહિલાઓને દૈનિક જરૂરિયાતો અને કટોકટીમાં આત્મનિર્ભર બનાવે છે.', how: 'આવક-જાવકનો હિસાબ રાખો, જરૂરિયાત અને શોખ અલગ કરો અને પોતાના ખાતામાં બચત કરો.', example: 'સુનિતાએ પોતાના ખાતામાં દર મહિને ₹૫૦૦ બચાવીને ૧ વર્ષમાં ₹૬,૦૦૦ જમા કર્યા.', mistake: 'બચત શરૂ કરવા માટે મોટી આવકની રાહ જોવી.', action: 'તમારી બેંક પાસબુક તપાસો અને આ અઠવાડિયાના મુખ્ય ૩ ખર્ચની યાદી બનાવો.', toolName: 'ખર્ચ નિદાન તપાસો', q: 'આર્થિક સ્વતંત્રતા તરફનું પ્રથમ પગલું કયું છે?', opts: ['ખર્ચનો હિસાબ રાખવો અને પાયાની બચત શરૂ કરવી', 'ઊંચા વ્યાજે લોન લેવી'] },
+          ta: { title: '1. நிதி கல்வியறிவின் அடிப்படைகள்', meaning: 'பணத்தை பாதுகாப்பாக சம்பாதிப்பது, கணக்கிடுவது, சேமிப்பது மற்றும் வளர்ப்பது பற்றிய அறிவு.', why: 'அன்றாட தேவைகள் மற்றும் அவசரநிலைகளை பெண்கள் சுயாதீனமாக கையாள உதவுகிறது.', how: 'வரவு-செலவை கண்காணித்து, தேவைகளையும் விருப்பங்களையும் பிரித்து, உங்கள் வங்கிக் கணக்கில் சேமியுங்கள்.', example: 'சுனிதா மாதம் ₹500 சேமித்து 1 ஆண்டில் ₹6,000 சேர்த்தார்.', mistake: 'சேமிப்பைத் தொடங்க பெரிய வருமானத்திற்காக காத்திருப்பது.', action: 'உங்கள் வங்கி பாஸ்புக்கை சரிபார்த்து இந்த வாரத்தின் முக்கிய 3 செலவுகளை பட்டியலிடுங்கள்.', toolName: 'செலவு ஆய்வை முயற்சிக்கவும்', q: 'நிதி சுதந்திரத்திற்கான முதல் படி எது?', opts: ['பணப்புழக்கத்தை கண்காணித்தல் மற்றும் அடிப்படை சேமிப்பை தொடங்குதல்', 'அதிக வட்டிக்கு கடன் வாங்குதல்'] },
+          bn: { title: '১. আর্থিক সাক্ষরতার মূল বিষয়সমূহ', meaning: 'নিরাপদে অর্থ উপার্জন, হিসাব রাখা, সঞ্চয় এবং বৃদ্ধি করার জ্ঞান।', why: 'নারীদের দৈনন্দিন প্রয়োজন এবং জরুরি অবস্থায় স্বাধীনভাবে সিদ্ধান্ত নিতে সাহায্য করে।', how: 'আয়-ব্যয়ের হিসাব রাখুন, প্রয়োজন ও শখের পার্থক্য বুঝুন এবং নিজের ব্যাংক অ্যাকাউন্টে সঞ্চয় করুন।', example: 'সুনীতা নিজের অ্যাকাউন্টে মাসে ₹৫০০ জমিয়ে ১ বছরে ₹৬,০০০ সঞ্চয় করেছেন।', mistake: 'সঞ্চয় শুরু করার জন্য বড় আয়ের অপেক্ষা করা।', action: 'আপনার ব্যাংকের পাসবুক দেখুন এবং এই সপ্তাহের প্রধান ৩টি খরচের তালিকা তৈরি করুন।', toolName: 'ব্যয় বিশ্লেষণ দেখুন', q: 'আর্থিক স্বাধীনতার প্রথম পদক্ষেপ কোনটি?', opts: ['আয়-ব্যয়ের হিসাব রাখা এবং সাধারণ সঞ্চয় শুরু করা', 'উচ্চ সুদে ঋণ নেওয়া'] }
         }
       },
       {
         id: 2, lvl: 'Beginner', toolLink: '#financial-health', ans: 0,
         content: {
-          en: {
-            title: '2. Understanding Income & Expenses',
-            meaning: 'Income is money coming in; Expenses are money going out for needs and lifestyle.',
-            why: 'Reveals hidden daily money leaks that silently reduce monthly savings.',
-            how: 'Classify spending into Fixed Needs (rent, bills), Variable Needs (groceries), and Wants.',
-            example: '₹70/day on snacks equals ₹2,100/month or ₹25,200/year.',
-            mistake: 'Forgetting irregular costs like festivals, uniforms, or medical visits.',
-            action: 'Record every rupee spent for the next 7 days.',
-            toolName: 'Analyze Your Spending',
-            q: 'Which is an Essential Need?',
-            opts: ['Monthly electricity & grocery bills', 'Impulse online shopping']
-          },
-          mr: {
-            title: '२. उत्पन्न आणि खर्च समजून घेणे',
-            meaning: 'उत्पन्न म्हणजे येणारा पैसा आणि खर्च म्हणजे गरजा व जीवनशैलीसाठी जाणारा पैसा.',
-            why: 'दररोजच्या लहान पण अनावश्यक खर्चाची गळती लक्षात येते आणि बचत वाढते.',
-            how: 'खर्चाचे ३ भाग करा: स्थिर गरजा (भाडे, बिल), बदलत्या गरजा (किराणा) आणि हौस.',
-            example: 'दररोज ₹७० चा अनावश्यक खर्च म्हणजे महिन्याला ₹२,१०० आणि वर्षाला ₹२५,२०० होतात.',
-            mistake: 'सण, शाळेचे गणवेश किंवा दवाखान्याचे अचानक येणारे खर्च विसरणे.',
-            action: 'पुढील ७ दिवस खर्च होणाऱ्या प्रत्येक रुपयाची नोंद ठेवा.',
-            toolName: 'खर्चाचे विश्लेषण करा',
-            q: 'खालीलपैकी अत्यावश्यक गरज कोणती?',
-            opts: ['महिन्याचे वीज बिल आणि किराणा सामान', 'अचानक केलेली ऑनलाइन खरेदी']
-          },
-          hi: {
-            title: '२. आय और व्यय को समझना',
-            meaning: 'आय वह धन है जो आता है; व्यय वह धन है जो जरूरतों और जीवनशैली पर खर्च होता है।',
-            why: 'रोजमर्रा के छोटे खर्चों के रिसाव का पता चलता है जिससे बचत बढ़ती है।',
-            how: 'खर्च को निश्चित जरूरत (किराया, बिल), परिवर्तनशील जरूरत (राशन) और इच्छाओं में बांटें।',
-            example: 'रोज ₹70 का अनावश्यक खर्च महीने में ₹2,100 और साल में ₹25,200 बन जाता है।',
-            mistake: 'त्योहारों, स्कूल की ड्रेस या डॉक्टर के अनियमित खर्चों को भूल जाना।',
-            action: 'अगले 7 दिनों तक खर्च किए गए हर रुपये का हिसाब लिखें।',
-            toolName: 'अपने खर्च की जांच करें',
-            q: 'इनमें से कौन सी एक आवश्यक जरूरत है?',
-            opts: ['मासिक बिजली और राशन का बिल', 'बिना सोचे ऑनलाइन शॉपिंग']
-          },
-          gu: {
-            title: '૨. આવક અને ખર્ચની સમજ',
-            meaning: 'આવક એટલે આવતા પૈસા અને ખર્ચ એટલે જરૂરિયાતો અને જીવનશૈલી પાછળ વપરાતા પૈસા.',
-            why: 'દરરોજના નાના છુપા ખર્ચ પકડાય છે જેનાથી માસિક બચત વધે છે.',
-            how: 'ખર્ચને નિશ્ચિત જરૂરિયાત (ભાડું, બિલ), બદલાતી જરૂરિયાત (કરિયાણું) અને શોખમાં વહેંચો.',
-            example: 'દરરોજ ₹૭૦ ના નાસ્તાનો ખર્ચ મહિને ₹૨,૧૦૦ અને વર્ષે ₹૨૫,૨૦૦ થાય છે.',
-            mistake: 'તહેવારો, યુનિફોર્મ કે દવાખાનાના અનિયમિત ખર્ચ ભૂલી જવા.',
-            action: 'આગામી ૭ દિવસ સુધી ખર્ચાયેલા દરેક રૂપિયાની નોંધ રાખો.',
-            toolName: 'તમારા ખર્ચનું વિશ્લેષણ કરો',
-            q: 'નીચેનામાંથી કઈ આવશ્યક જરૂરિયાત છે?',
-            opts: ['માસિક વીજળી અને કરિયાણાનું બિલ', 'અચાનક કરેલી ઓનલાઈન ખરીદી']
-          },
-          ta: {
-            title: '2. வருமானம் மற்றும் செலவுகளைப் புரிந்துகொள்ளுதல்',
-            meaning: 'வருமானம் என்பது உள்ளே வரும் பணம்; செலவு என்பது தேவைகளுக்காக வெளியே செல்லும் பணம்.',
-            why: 'தினசரி சிறிய பணக் கசிவுகளைக் கண்டறிந்து சேமிப்பை அதிகரிக்க உதவுகிறது.',
-            how: 'செலவுகளை நிலையான தேவைகள் (வாடகை, பில்கள்), மாறும் தேவைகள் (மளிகை) மற்றும் விருப்பங்களாகப் பிரிக்கவும்.',
-            example: 'தினமும் ₹70 சிற்றுண்டிக்கு செலவழித்தால் மாதம் ₹2,100 மற்றும் ஆண்டுக்கு ₹25,200 ஆகும்.',
-            mistake: 'பண்டிகைகள், சீருடைகள் அல்லது மருத்துவச் செலவுகளை மறந்துவிடுவது.',
-            action: 'அடுத்த 7 நாட்களுக்கு செலவழிக்கும் ஒவ்வொரு ரூபாயையும் குறித்து வையுங்கள்.',
-            toolName: 'உங்கள் செலவை ஆய்வு செய்யுங்கள்',
-            q: 'இவற்றில் எது அத்தியாவசிய தேவை?',
-            opts: ['மாதாந்திர மின்சாரம் மற்றும் மளிகை பில்கள்', 'திட்டமிடாத ஆன்லைன் ஷாப்பிங்']
-          },
-          bn: {
-            title: '২. আয় ও ব্যয় বোঝা',
-            meaning: 'আয় হলো যা আসে; ব্যয় হলো যা প্রয়োজন ও জীবনযাত্রার জন্য খরচ হয়।',
-            why: 'প্রতিদিনের ছোট অপ্রয়োজনীয় খরচ ধরা পড়ে এবং সঞ্চয় বাড়ে।',
-            how: 'খরচকে স্থায়ী প্রয়োজন (ভাড়া, বিল), পরিবর্তনশীল প্রয়োজন (মুদিখানা) এবং শখে ভাগ করুন।',
-            example: 'প্রতিদিন ₹৭০ টিফিনে খরচ করলে মাসে ₹২,১০০ এবং বছরে ₹২৫,২০০ হয়।',
-            mistake: 'উৎসব, ইউনিফর্ম বা চিকিৎসার অনিয়মিত খরচ ভুলে যাওয়া।',
-            action: 'আগামী ৭ দিন খরচ হওয়া প্রতিটি টাকার হিসাব লিখে রাখুন।',
-            toolName: 'আপনার ব্যয় বিশ্লেষণ করুন',
-            q: 'কোনটি একটি অত্যাবশ্যক প্রয়োজন?',
-            opts: ['মাসিক বিদ্যুৎ ও মুদিখানার বিল', 'হঠাৎ করা অনলাইন কেনাকাটা']
-          }
+          en: { title: '2. Understanding Income & Expenses', meaning: 'Income is money coming in; Expenses are money going out for needs and lifestyle.', why: 'Reveals hidden daily money leaks that silently reduce monthly savings.', how: 'Classify spending into Fixed Needs (rent, bills), Variable Needs (groceries), and Wants.', example: '₹70/day on snacks equals ₹2,100/month or ₹25,200/year.', mistake: 'Forgetting irregular costs like festivals, uniforms, or medical visits.', action: 'Record every rupee spent for the next 7 days.', toolName: 'Analyze Your Spending', q: 'Which is an Essential Need?', opts: ['Monthly electricity & grocery bills', 'Impulse online shopping'] },
+          mr: { title: '२. उत्पन्न आणि खर्च समजून घेणे', meaning: 'उत्पन्न म्हणजे येणारा पैसा आणि खर्च म्हणजे गरजा व जीवनशैलीसाठी जाणारा पैसा.', why: 'दररोजच्या लहान पण अनावश्यक खर्चाची गळती लक्षात येते आणि बचत वाढते.', how: 'खर्चाचे ३ भाग करा: स्थिर गरजा (भाडे, बिल), बदलत्या गरजा (किराणा) आणि हौस.', example: 'दररोज ₹७० चा अनावश्यक खर्च म्हणजे महिन्याला ₹२,१०० आणि वर्षाला ₹२५,२०० होतात.', mistake: 'सण, शाळेचे गणवेश किंवा दवाखान्याचे अचानक येणारे खर्च विसरणे.', action: 'पुढील ७ दिवस खर्च होणाऱ्या प्रत्येक रुपयाची नोंद ठेवा.', toolName: 'खर्चाचे विश्लेषण करा', q: 'खालीलपैकी अत्यावश्यक गरज कोणती?', opts: ['महिन्याचे वीज बिल आणि किराणा सामान', 'अचानक केलेली ऑनलाइन खरेदी'] },
+          hi: { title: '२. आय और व्यय को समझना', meaning: 'आय वह धन है जो आता है; व्यय वह धन है जो जरूरतों और जीवनशैली पर खर्च होता है।', why: 'रोजमर्रा के छोटे खर्चों के रिसाव का पता चलता है जिससे बचत बढ़ती है।', how: 'खर्च को निश्चित जरूरत (किराया, बिल), परिवर्तनशील जरूरत (राशन) और इच्छाओं में बांटें।', example: 'रोज ₹70 का अनावश्यक खर्च महीने में ₹2,100 और साल में ₹25,200 बन जाता है।', mistake: 'त्योहारों, स्कूल की ड्रेस या डॉक्टर के अनियमित खर्चों को भूल जाना।', action: 'अगले 7 दिनों तक खर्च किए गए हर रुपये का हिसाब लिखें।', toolName: 'अपने खर्च की जांच करें', q: 'इनमें से कौन सी एक आवश्यक जरूरत है?', opts: ['मासिक बिजली और राशन का बिल', 'बिना सोचे ऑनलाइन शॉपिंग'] },
+          gu: { title: '૨. આવક અને ખર્ચની સમજ', meaning: 'આવક એટલે આવતા પૈસા અને ખર્ચ એટલે જરૂરિયાતો અને જીવનશैલી પાછળ વપરાતા પૈસા.', why: 'દરરોજના નાના છુપા ખર્ચ પકડાય છે જેનાથી માસિક બચત વધે છે.', how: 'ખર્ચને નિશ્ચિત જરૂરિયાત (ભાડું, બિલ), બદલાતી જરૂરિયાત (કરિયાણું) અને શોખમાં વહેંચો.', example: 'દરરોજ ₹૭૦ ના નાસ્તાનો ખર્ચ મહિને ₹૨,૧૦૦ અને વર્ષે ₹૨૫,૨૦૦ થાય છે.', mistake: 'તહેવારો, યુનિફોર્મ કે દવાખાનાના અનિયમિત ખર્ચ ભૂલી જવા.', action: 'આગામી ૭ દિવસ સુધી ખર્ચાયેલા દરેક રૂપિયાની નોંધ રાખો.', toolName: 'તમારા ખર્ચનું વિશ્લેષણ કરો', q: 'નીચેનામાંથી કઈ આવશ્યક જરૂરિયાત છે?', opts: ['માસિક વીજળી અને કરિયાણાનું બિલ', 'અચાનક કરેલી ઓનલાઈન ખરીદી'] },
+          ta: { title: '2. வருமானம் மற்றும் செலவுகளைப் புரிந்துகொள்ளுதல்', meaning: 'வருமானம் என்பது உள்ளே வரும் பணம்; செலவு என்பது தேவைகளுக்காக வெளியே செல்லும் பணம்.', why: 'தினசரி சிறிய பணக் கசிவுகளைக் கண்டறிந்து சேமிப்பை அதிகரிக்க உதவுகிறது.', how: 'செலவுகளை நிலையான தேவைகள் (வாடகை, பில்கள்), மாறும் தேவைகள் (மளிகை) மற்றும் விருப்பங்களாகப் பிரிக்கவும்.', example: 'தினமும் ₹70 சிற்றுண்டிக்கு செலவழித்தால் மாதம் ₹2,100 மற்றும் ஆண்டுக்கு ₹25,200 ஆகும்.', mistake: 'பண்டிகைகள், சீருடைகள் அல்லது மருத்துவச் செலவுகளை மறந்துவிடுவது.', action: 'அடுத்த 7 நாட்களுக்கு செலவழிக்கும் ஒவ்வொரு ரூபாயையும் குறித்து வையுங்கள்.', toolName: 'உங்கள் செலவை ஆய்வு செய்யுங்கள்', q: 'இவற்றில் எது அத்தியாவசிய தேவை?', opts: ['மாதாந்திர மின்சாரம் மற்றும் மளிகை பில்கள்', 'திட்டமிடாத ஆன்லைன் ஷாப்பிங்'] },
+          bn: { title: '২. আয় ও ব্যয় বোঝা', meaning: 'আয় হলো যা আসে; ব্যয় হলো যা প্রয়োজন ও জীবনযাত্রার জন্য খরচ হয়।', why: 'প্রতিদিনের ছোট অপ্রয়োজনীয় খরচ ধরা পড়ে এবং সঞ্চয় বাড়ে।', how: 'খরচকে স্থায়ী প্রয়োজন (ভাড়া, বিল), পরিবর্তনশীল প্রয়োজন (মুদিখানা) এবং শখে ভাগ করুন।', example: 'প্রতিদিন ₹৭০ টিফিনে খরচ করলে মাসে ₹২,১০০ এবং বছরে ₹২৫,২০০ হয়।', mistake: 'উৎসব, ইউনিফর্ম বা চিকিৎসার অনিয়মিত খরচ ভুলে যাওয়া।', action: 'আগামী ৭ দিন খরচ হওয়া প্রতিটি টাকার হিসাব লিখে রাখুন।', toolName: 'আপনার ব্যয় বিশ্লেষণ করুন', q: 'কোনটি একটি অত্যাবশ্যক প্রয়োজন?', opts: ['মাসিক বিদ্যুৎ ও মুদিখানার বিল', 'হঠাৎ করা অনলাইন কেনাকাটা'] }
         }
       },
       {
         id: 3, lvl: 'Beginner', toolLink: '#money-tools', ans: 0,
         content: {
-          en: {
-            title: '3. Budgeting & Money Management',
-            meaning: 'A simple plan created before spending so every rupee has a clear purpose.',
-            why: 'Ensures bills are paid on time while guaranteeing monthly savings.',
-            how: 'Use 50/30/20 as a guide (50% Needs, 30% Wants, 20% Savings) and save on payday.',
-            example: 'On ₹20,000 income: ₹10,000 Needs, ₹6,000 Wants, ₹4,000 Savings transferred first.',
-            mistake: 'Trying to save only whatever remains at month-end.',
-            action: 'Move your savings amount first before discretionary spending.',
-            toolName: 'Open 50/30/20 Planner',
-            q: 'What does "Pay Yourself First" mean?',
-            opts: ['Moving savings aside before spending on wants', 'Spending everything first']
-          },
-          mr: {
-            title: '३. बजेट आणि पैशांचे व्यवस्थापन',
-            meaning: 'खर्च करण्यापूर्वी केलेले साधे नियोजन, ज्यामुळे प्रत्येक रुपयाला योग्य दिशा मिळते.',
-            why: 'सर्व बिले वेळेवर भरली जातात आणि दरमहा निश्चित बचत होते.',
-            how: '५०/३०/२० नियम वापरा (५०% गरजा, ३०% हौस, २०% बचत) आणि पगार होताच बचत बाजूला ठेवा.',
-            example: '₹२०,००० उत्पन्नावर: ₹१०,००० गरजा, ₹६,००० हौस आणि ₹४,००० बचत आधी बाजूला काढा.',
-            mistake: 'महिन्याच्या शेवटी उरलेले पैसे वाचवण्याचा प्रयत्न करणे.',
-            action: 'इतर खर्च करण्यापूर्वी तुमची बचतीची रक्कम आधी वेगळी करा.',
-            toolName: '५०/३०/२० प्लॅनर उघडा',
-            q: '"आधी स्वतःला पैसे द्या" (Pay Yourself First) म्हणजे काय?',
-            opts: ['हौसेवर खर्च करण्यापूर्वी बचतीची रक्कम बाजूला ठेवणे', 'आधी सर्व पैसे खर्च करणे']
-          },
-          hi: {
-            title: '३. बजट और धन प्रबंधन',
-            meaning: 'खर्च करने से पहले बनाई गई एक सरल योजना ताकि हर रुपये का सही उपयोग हो।',
-            why: 'बिल समय पर भरे जाते हैं और हर महीने निश्चित बचत सुनिश्चित होती है।',
-            how: '50/30/20 नियम अपनाएं (50% जरूरत, 30% इच्छा, 20% बचत) और वेतन मिलते ही बचत अलग रखें।',
-            example: '₹20,000 आय पर: ₹10,000 जरूरत, ₹6,000 इच्छा और ₹4,000 बचत पहले अलग करें।',
-            mistake: 'महीने के अंत में बचे हुए पैसों से बचत करने की कोशिश करना।',
-            action: 'अन्य खर्च करने से पहले अपनी बचत की राशि अलग कर दें।',
-            toolName: '50/30/20 प्लानर खोलें',
-            q: '"पहले खुद को भुगतान करें" (Pay Yourself First) का क्या अर्थ है?',
-            opts: ['इच्छाओं पर खर्च करने से पहले बचत अलग रखना', 'पहले सब कुछ खर्च कर देना']
-          },
-          gu: {
-            title: '૩. બજેટ અને નાણાં વ્યવસ્થાપન',
-            meaning: 'ખર્ચ કરતા પહેલા બનાવેલી એક સરળ યોજના જેથી દરેક રૂપિયાનો યોગ્ય ઉપયોગ થાય.',
-            why: 'બિલ સમયસર ભરાય છે અને દર મહિને ચોક્કસ બચત થાય છે.',
-            how: '૫૦/૩૦/૨૦ નિયમ વાપરો (૫૦% જરૂરિયાત, ૩૦% શોખ, ૨૦% બચત) અને પગાર થતાં જ બચત અલગ મૂકો.',
-            example: '₹૨૦,૦૦૦ આવક પર: ₹૧૦,૦૦૦ જરૂરિયાત, ₹૬,૦૦૦ શોખ અને ₹૪,૦૦૦ બચત પહેલા અલગ કરો.',
-            mistake: 'મહિનાના અંતે વધેલા પૈસા બચાવવાનો પ્રયાસ કરવો.',
-            action: 'અન્ય ખર્ચ કરતા પહેલા તમારી બચતની રકમ અલગ મૂકી દો.',
-            toolName: '૫૦/૩૦/૨૦ પ્લાનર ખોલો',
-            q: '"પહેલા પોતાને ચૂકવો" (Pay Yourself First) નો અર્થ શું છે?',
-            opts: ['શોખ પર ખર્ચ કરતા પહેલા બચત અલગ રાખવી', 'પહેલા બધા પૈસા ખર્ચી નાખવા']
-          },
-          ta: {
-            title: '3. பட்ஜெட் மற்றும் பண மேலாண்மை',
-            meaning: 'ஒவ்வொரு ரூபாய்க்கும் தெளிவான நோக்கம் இருக்க செலவழிப்பதற்கு முன் போடப்படும் எளிய திட்டம்.',
-            why: 'பில்கள் சரியான நேரத்தில் செலுத்தப்படுவதையும் மாதாந்திர சேமிப்பையும் உறுதி செய்கிறது.',
-            how: '50/30/20 விதியைப் பயன்படுத்துங்கள் (50% தேவைகள், 30% விருப்பங்கள், 20% சேமிப்பு).',
-            example: '₹20,000 வருமானத்தில்: ₹10,000 தேவைகள், ₹6,000 விருப்பங்கள், ₹4,000 முதலில் சேமிப்பு.',
-            mistake: 'மாத இறுதியில் மீதமுள்ள பணத்தை மட்டும் சேமிக்க முயற்சிப்பது.',
-            action: 'மற்ற செலவுகளுக்கு முன் உங்கள் சேமிப்புத் தொகையை தனியாக ஒதுக்குங்கள்.',
-            toolName: '50/30/20 திட்டத்தைத் திறக்கவும்',
-            q: '"முதலில் உங்களுக்குச் செலுத்துங்கள்" என்பதன் பொருள் என்ன?',
-            opts: ['விருப்பங்களுக்கு செலவழிப்பதற்கு முன் சேமிப்பை ஒதுக்குவது', 'முதலில் அனைத்தையும் செலவழிப்பது']
-          },
-          bn: {
-            title: '৩. বাজেট ও অর্থ ব্যবস্থাপনা',
-            meaning: 'খরচ করার আগে তৈরি একটি সহজ পরিকল্পনা যাতে প্রতিটি টাকার সঠিক ব্যবহার হয়।',
-            why: 'সময়মতো বিল পরিশোধ হয় এবং প্রতি মাসে নিশ্চিত সঞ্চয় হয়।',
-            how: '৫০/৩০/২০ নিয়ম অনুসরণ করুন (৫০% প্রয়োজন, ৩০% শখ, ২০% সঞ্চয়) এবং বেতন পেয়েই সঞ্চয় আলাদা করুন।',
-            example: '₹২০,০০০ আয়ে: ₹১০,০০০ প্রয়োজন, ₹৬,০০০ শখ এবং ₹৪,০০০ সঞ্চয় আগে সরিয়ে রাখুন।',
-            mistake: 'মাসের শেষে যা বেঁচে থাকবে তা সঞ্চয় করার চেষ্টা করা।',
-            action: 'অন্যান্য খরচের আগে আপনার সঞ্চয়ের টাকা আলাদা করে রাখুন।',
-            toolName: '৫০/৩০/২০ প্ল্যানার খুলুন',
-            q: '"আগে নিজেকে পরিশোধ করুন" বলতে কী বোঝায়?',
-            opts: ['শখের খরচের আগে সঞ্চয় সরিয়ে রাখা', 'আগে সব খরচ করে ফেলা']
-          }
+          en: { title: '3. Budgeting & Money Management', meaning: 'A simple plan created before spending so every rupee has a clear purpose.', why: 'Ensures bills are paid on time while guaranteeing monthly savings.', how: 'Use 50/30/20 as a guide (50% Needs, 30% Wants, 20% Savings) and save on payday.', example: 'On ₹20,000 income: ₹10,000 Needs, ₹6,000 Wants, ₹4,000 Savings transferred first.', mistake: 'Trying to save only whatever remains at month-end.', action: 'Move your savings amount first before discretionary spending.', toolName: 'Open 50/30/20 Planner', q: 'What does "Pay Yourself First" mean?', opts: ['Moving savings aside before spending on wants', 'Spending everything first'] },
+          mr: { title: '३. बजेट आणि पैशांचे व्यवस्थापन', meaning: 'खर्च करण्यापूर्वी केलेले साधे नियोजन, ज्यामुळे प्रत्येक रुपयाला योग्य दिशा मिळते.', why: 'सर्व बिले वेळेवर भरली जातात आणि दरमहा निश्चित बचत होते.', how: '५०/३०/२० नियम वापरा (५०% गरजा, ३०% हौस, २०% बचत) आणि पगार होताच बचत बाजूला ठेवा.', example: '₹२०,००० उत्पन्नावर: ₹१०,००० गरजा, ₹६,००० हौस आणि ₹४,००० बचत आधी बाजूला काढा.', mistake: 'महिन्याच्या शेवटी उरलेले पैसे वाचवण्याचा प्रयत्न करणे.', action: 'इतर खर्च करण्यापूर्वी तुमची बचतीची रक्कम आधी वेगळी करा.', toolName: '५०/३०/२० प्लॅनर उघडा', q: '"आधी स्वतःला पैसे द्या" (Pay Yourself First) म्हणजे काय?', opts: ['हौसेवर खर्च करण्यापूर्वी बचतीची रक्कम बाजूला ठेवणे', 'आधी सर्व पैसे खर्च करणे'] },
+          hi: { title: '३. बजट और धन प्रबंधन', meaning: 'खर्च करने से पहले बनाई गई एक सरल योजना ताकि हर रुपये का सही उपयोग हो।', why: 'बिल समय पर भरे जाते हैं और हर महीने निश्चित बचत सुनिश्चित होती है।', how: '50/30/20 नियम अपनाएं (50% जरूरत, 30% इच्छा, 20% बचत) और वेतन मिलते ही बचत अलग रखें।', example: '₹20,000 आय पर: ₹10,000 जरूरत, ₹6,000 इच्छा और ₹4,000 बचत पहले अलग करें।', mistake: 'महीने के अंत में बचे हुए पैसों से बचत करने की कोशिश करना।', action: 'अन्य खर्च करने से पहले अपनी बचत की राशि अलग कर दें।', toolName: '50/30/20 प्लानर खोलें', q: '"पहले खुद को भुगतान करें" (Pay Yourself First) का क्या अर्थ है?', opts: ['इच्छाओं पर खर्च करने से पहले बचत अलग रखना', 'पहले सब कुछ खर्च कर देना'] },
+          gu: { title: '૩. બજેટ અને નાણાં વ્યવસ્થાપન', meaning: 'ખર્ચ કરતા પહેલા બનાવેલી એક સરળ યોજના જેથી દરેક રૂપિયાનો યોગ્ય ઉપયોગ થાય.', why: 'બિલ સમયસર ભરાય છે અને દર મહિને ચોક્કસ બચત થાય છે.', how: '૫૦/૩૦/૨૦ નિયમ વાપરો (૫૦% જરૂરિયાત, ૩૦% શોખ, ૨૦% બચત) અને પગાર થતાં જ બચત અલગ મૂકો.', example: '₹૨૦,૦૦૦ આવક પર: ₹૧૦,૦૦૦ જરૂરિયાત, ₹૬,૦૦૦ શોખ અને ₹૪,૦૦૦ બચત પહેલા અલગ કરો.', mistake: 'મહિનાના અંતે વધેલા પૈસા બચાવવાનો પ્રયાસ કરવો.', action: 'અન્ય ખર્ચ કરતા પહેલા તમારી બચતની રકમ અલગ મૂકી દો.', toolName: '૫૦/૩૦/૨૦ પ્લાનર ખોલો', q: '"પહેલા પોતાને ચૂકવો" (Pay Yourself First) નો અર્થ શું છે?', opts: ['શોખ પર ખર્ચ કરતા પહેલા બચત અલગ રાખવી', 'પહેલા બધા પૈસા ખર્ચી નાખવા'] },
+          ta: { title: '3. பட்ஜெட் மற்றும் பண மேலாண்மை', meaning: 'ஒவ்வொரு ரூபாய்க்கும் தெளிவான நோக்கம் இருக்க செலவழிப்பதற்கு முன் போடப்படும் எளிய திட்டம்.', why: 'பில்கள் சரியான நேரத்தில் செலுத்தப்படுவதையும் மாதாந்திர சேமிப்பையும் உறுதி செய்கிறது.', how: '50/30/20 விதியைப் பயன்படுத்துங்கள் (50% தேவைகள், 30% விருப்பங்கள், 20% சேமிப்பு).', example: '₹20,000 வருமானத்தில்: ₹10,000 தேவைகள், ₹6,000 விருப்பங்கள், ₹4,000 முதலில் சேமிப்பு.', mistake: 'மாத இறுதியில் மீதமுள்ள பணத்தை மட்டும் சேமிக்க முயற்சிப்பது.', action: 'மற்ற செலவுகளுக்கு முன் உங்கள் சேமிப்புத் தொகையை தனியாக ஒதுக்குங்கள்.', toolName: '50/30/20 திட்டத்தைத் திறக்கவும்', q: '"முதலில் உங்களுக்குச் செலுத்துங்கள்" என்பதன் பொருள் என்ன?', opts: ['விருப்பங்களுக்கு செலவழிப்பதற்கு முன் சேமிப்பை ஒதுக்குவது', 'முதலில் அனைத்தையும் செலவழிப்பது'] },
+          bn: { title: '৩. বাজেট ও অর্থ ব্যবস্থাপনা', meaning: 'খরচ করার আগে তৈরি একটি সহজ পরিকল্পনা যাতে প্রতিটি টাকার সঠিক ব্যবহার হয়।', why: 'সময়মতো বিল পরিশোধ হয় এবং প্রতি মাসে নিশ্চিত সঞ্চয় হয়।', how: '৫০/৩০/২০ নিয়ম অনুসরণ করুন (৫০% প্রয়োজন, ৩০% শখ, ২০% সঞ্চয়) এবং বেতন পেয়েই সঞ্চয় আলাদা করুন।', example: '₹২০,০০০ আয়ে: ₹১০,০০০ প্রয়োজন, ₹৬,০০০ শখ এবং ₹৪,০০০ সঞ্চয় আগে সরিয়ে রাখুন।', mistake: 'মাসের শেষে যা বেঁচে থাকবে তা সঞ্চয় করার চেষ্টা করা।', action: 'অন্যান্য খরচের আগে আপনার সঞ্চয়ের টাকা আলাদা করে রাখুন।', toolName: '৫০/৩০/২০ প্ল্যানার খুলুন', q: '"আগে নিজেকে পরিশোধ করুন" বলতে কী বোঝায়?', opts: ['শখের খরচের আগে সঞ্চয় সরিয়ে রাখা', 'আগে সব খরচ করে ফেলা'] }
         }
       },
       {
         id: 4, lvl: 'Beginner', toolLink: '#money-tools', ans: 0,
         content: {
-          en: {
-            title: '4. Saving & Emergency Planning',
-            meaning: 'Money kept strictly for unexpected emergencies like medical bills or job loss.',
-            why: 'Protects your family from high-interest debt during sudden crises.',
-            how: 'Build 3 to 6 months of essential household expenses in a liquid bank account/FD.',
-            example: 'If basic monthly costs are ₹12,000, aim for ₹36,000–₹72,000 emergency reserve.',
-            mistake: 'Using emergency savings for shopping, weddings, or phone upgrades.',
-            action: 'Calculate your exact emergency fund target today.',
-            toolName: 'Open Emergency Calculator',
-            q: 'Where should an Emergency Fund be kept?',
-            opts: ['Safe liquid savings account or flexible FD', 'High-risk speculative schemes']
-          },
-          mr: {
-            title: '४. बचत आणि आपत्कालीन निधी',
-            meaning: 'अचानक येणारे आजारपण किंवा नोकरीतील संकटासाठी बाजूला ठेवलेला राखीव पैसा.',
-            why: 'संकटकाळात कुटुंबाला जास्त व्याजाचे कर्ज घेण्यापासून वाचवते.',
-            how: 'घराच्या ३ ते ६ महिन्यांच्या अत्यावश्यक खर्चाएवढी रक्कम सुरक्षित बँक खात्यात किंवा FD मध्ये ठेवा.',
-            example: 'जर महिन्याचा मूलभूत खर्च ₹१२,००० असेल, तर ₹३६,००० ते ₹७२,००० आपत्कालीन निधी ठेवा.',
-            mistake: 'खरेदी, लग्नसमारंभ किंवा नवीन फोन घेण्यासाठी आपत्कालीन निधी वापरणे.',
-            action: 'आजच तुमचे आपत्कालीन निधीचे लक्ष्य मोजा.',
-            toolName: 'आपत्कालीन निधी कॅल्क्युलेटर उघडा',
-            q: 'आपत्कालीन निधी (Emergency Fund) कोठे ठेवावा?',
-            opts: ['सुरक्षित बचत खाते किंवा लवचिक मुदत ठेव (FD)', 'अति-धोकादायक योजनांमध्ये']
-          },
-          hi: {
-            title: '४. बचत और आपातकालीन निधि',
-            meaning: 'अचानक बीमारी या नौकरी छूटने जैसी आपात स्थितियों के लिए अलग रखा गया धन।',
-            why: 'संकट के समय परिवार को ऊंचे ब्याज वाले कर्ज से बचाता है।',
-            how: 'घर के 3 से 6 महीने के जरूरी खर्च के बराबर राशि सुरक्षित बैंक खाते या FD में रखें।',
-            example: 'यदि मासिक बुनियादी खर्च ₹12,000 है, तो ₹36,000–₹72,000 का आपातकालीन कोष बनाएं।',
-            mistake: 'शॉपिंग, शादी या नया फोन खरीदने के लिए आपातकालीन बचत का उपयोग करना।',
-            action: 'आज ही अपने आपातकालीन कोष का लक्ष्य तय करें।',
-            toolName: 'आपातकालीन कैलकुलेटर खोलें',
-            q: 'आपातकालीन निधि (Emergency Fund) कहाँ रखनी चाहिए?',
-            opts: ['सुरक्षित बचत खाते या लचीली FD में', 'अधिक जोखिम वाली योजनाओं में']
-          },
-          gu: {
-            title: '૪. બચત અને કટોકટી ભંડોળ (Emergency Fund)',
-            meaning: 'અચાનક બીમારી કે આવક બંધ થવા જેવી કટોકટી માટે અલગ રાખેલા પૈસા.',
-            why: 'મુશ્કેલ સમયમાં પરિવારને ઊંચા વ્યાજના દેવાથી બચાવે છે.',
-            how: 'ઘરના ૩ થી ૬ મહિનાના જરૂરી ખર્ચ જેટલી રકમ સુરક્ષિત બેંક ખાતા કે FD માં રાખો.',
-            example: 'જો માસિક જરૂરી ખર્ચ ₹૧૨,૦૦૦ હોય, તો ₹૩૬,૦૦૦ થી ₹૭૨,૦૦૦ નું કટોકટી ભંડોળ બનાવો.',
-            mistake: 'ખરીદી, લગ્ન કે નવો ફોન લેવા માટે કટોકટી ભંડોળ વાપરવું.',
-            action: 'આજે જ તમારા કટોકટી ભંડોળનો લક્ષ્યાંક ગણો.',
-            toolName: 'કટોકટી કેલ્ક્યુલેટર ખોલો',
-            q: 'કટોકટી ભંડોળ ક્યાં રાખવું જોઈએ?',
-            opts: ['સુરક્ષિત બચત ખાતા અથવા સરળ FD માં', 'વધુ જોખમી યોજનાઓમાં']
-          },
-          ta: {
-            title: '4. சேமிப்பு மற்றும் அவசர நிதி திட்டமிடல்',
-            meaning: 'மருத்துவச் செலவுகள் அல்லது வருமான இழப்பு போன்ற எதிர்பாராத அவசரநிலைகளுக்காக வைக்கப்படும் பணம்.',
-            why: 'திடீர் நெருக்கடிகளின் போது அதிக வட்டிக்கு கடன் வாங்குவதிலிருந்து குடும்பத்தைப் பாதுகாக்கிறது.',
-            how: '3 முதல் 6 மாத அத்தியாவசிய வீட்டுச் செலவுகளை வங்கிக் கணக்கு அல்லது FD-யில் சேமியுங்கள்.',
-            example: 'மாதாந்திர அடிப்படை செலவு ₹12,000 என்றால், ₹36,000–₹72,000 அவசர நிதி இலக்கு வையுங்கள்.',
-            mistake: 'ஷாப்பிங், திருமணங்கள் அல்லது போன் வாங்க அவசர நிதியைப் பயன்படுத்துவது.',
-            action: 'இன்றே உங்கள் அவசர நிதி இலக்கைக் கணக்கிடுங்கள்.',
-            toolName: 'அவசர நிதி கால்குலேட்டரைத் திறக்கவும்',
-            q: 'அவசர நிதியை எங்கே வைத்திருக்க வேண்டும்?',
-            opts: ['பாதுகாப்பான சேமிப்புக் கணக்கு அல்லது நெகிழ்வான FD-யில்', 'அதிக ஆபத்துள்ள திட்டங்களில்']
-          },
-          bn: {
-            title: '৪. সঞ্চয় ও জরুরি তহবিল পরিকল্পনা',
-            meaning: 'চিকিৎসা ব্যয় বা আয় বন্ধ হওয়ার মতো অপ্রত্যাশিত জরুরি অবস্থার জন্য আলাদা রাখা অর্থ।',
-            why: 'হঠাৎ বিপদের সময় পরিবারকে উচ্চ সুদের ঋণ নেওয়া থেকে রক্ষা করে।',
-            how: 'পরিবারের ৩ থেকে ৬ মাসের প্রয়োজনীয় খরচের সমান টাকা নিরাপদ ব্যাংক অ্যাকাউন্ট বা FD-তে রাখুন।',
-            example: 'মাসিক মৌলিক খরচ ₹১২,০০০ হলে ₹৩৬,০০০–₹৭২,০০০ জরুরি তহবিল তৈরি করুন।',
-            mistake: 'কেনাকাটা, বিয়ে বা নতুন ফোন কেনার জন্য জরুরি সঞ্চয় খরচ করা।',
-            action: 'আজই আপনার জরুরি তহবিলের লক্ষ্য হিসাব করুন।',
-            toolName: 'জরুরি তহবিল ক্যালকুলেটর খুলুন',
-            q: 'জরুরি তহবিল কোথায় রাখা উচিত?',
-            opts: ['নিরাপদ সঞ্চয় অ্যাকাউন্ট বা সহজ FD-তে', 'অত্যধিক ঝুঁকিপূর্ণ স্কিমে']
-          }
+          en: { title: '4. Saving & Emergency Planning', meaning: 'Money kept strictly for unexpected emergencies like medical bills or job loss.', why: 'Protects your family from high-interest debt during sudden crises.', how: 'Build 3 to 6 months of essential household expenses in a liquid bank account/FD.', example: 'If basic monthly costs are ₹12,000, aim for ₹36,000–₹72,000 emergency reserve.', mistake: 'Using emergency savings for shopping, weddings, or phone upgrades.', action: 'Calculate your exact emergency fund target today.', toolName: 'Open Emergency Calculator', q: 'Where should an Emergency Fund be kept?', opts: ['Safe liquid savings account or flexible FD', 'High-risk speculative schemes'] },
+          mr: { title: '४. बचत आणि आपत्कालीन निधी', meaning: 'अचानक येणारे आजारपण किंवा नोकरीतील संकटासाठी बाजूला ठेवलेला राखीव पैसा.', why: 'संकटकाळात कुटुंबाला जास्त व्याजाचे कर्ज घेण्यापासून वाचवते.', how: 'घराच्या ३ ते ६ महिन्यांच्या अत्यावश्यक खर्चाएवढी रक्कम सुरक्षित बँक खात्यात किंवा FD मध्ये ठेवा.', example: 'जर महिन्याचा मूलभूत खर्च ₹१२,००० असेल, तर ₹३६,००० ते ₹७२,००० आपत्कालीन निधी ठेवा.', mistake: 'खरेदी, लग्नसमारंभ किंवा नवीन फोन घेण्यासाठी आपत्कालीन निधी वापरणे.', action: 'आजच तुमचे आपत्कालीन निधीचे लक्ष्य मोजा.', toolName: 'आपत्कालीन निधी कॅल्क्युलेटर उघडा', q: 'आपत्कालीन निधी (Emergency Fund) कोठे ठेवावा?', opts: ['सुरक्षित बचत खाते किंवा लवचिक मुदत ठेव (FD)', 'अति-धोकादायक योजनांमध्ये'] },
+          hi: { title: '४. बचत और आपातकालीन निधि', meaning: 'अचानक बीमारी या नौकरी छूटने जैसी आपात स्थितियों के लिए अलग रखा गया धन।', why: 'संकट के समय परिवार को ऊंचे ब्याज वाले कर्ज से बचाता है।', how: 'घर के 3 से 6 महीने के जरूरी खर्च के बराबर राशि सुरक्षित बैंक खाते या FD में रखें।', example: 'यदि मासिक बुनियादी खर्च ₹12,000 है, तो ₹36,000–₹72,000 का आपातकालीन कोष बनाएं।', mistake: 'शॉपिंग, शादी या नया फोन खरीदने के लिए आपातकालीन बचत का उपयोग करना।', action: 'आज ही अपने आपातकालीन कोष का लक्ष्य तय करें।', toolName: 'आपातकालीन कैलकुलेटर खोलें', q: 'आपातकालीन निधि (Emergency Fund) कहाँ रखनी चाहिए?', opts: ['सुरक्षित बचत खाते या लचीली FD में', 'अधिक जोखिम वाली योजनाओं में'] },
+          gu: { title: '૪. બચત અને કટોકટી ભંડોળ (Emergency Fund)', meaning: 'અચાનક બીમારી કે આવક બંધ થવા જેવી કટોકટી માટે અલગ રાખેલા પૈસા.', why: 'મુશ્કેલ સમયમાં પરિવારને ઊંચા વ્યાજના દેવાથી બચાવે છે.', how: 'ઘરના ૩ થી ૬ મહિનાના જરૂરી ખર્ચ જેટલી રકમ સુરક્ષિત બેંક ખાતા કે FD માં રાખો.', example: 'જો માસિક જરૂરી ખર્ચ ₹૧૨,૦૦૦ હોય, તો ₹૩૬,૦૦૦ થી ₹૭૨,૦૦૦ નું કટોકટી ભંડોળ બનાવો.', mistake: 'ખરીદી, લગ્ન કે નવો ફોન લેવા માટે કટોકટી ભંડોળ વાપરવું.', action: 'આજે જ તમારા કટોકટી ભંડોળનો લક્ષ્યાંક ગણો.', toolName: 'કટોકટી કેલ્ક્યુલેટર ખોલો', q: 'કટોકટી ભંડોળ ક્યાં રાખવું જોઈએ?', opts: ['સુરક્ષિત બચત ખાતા અથવા સરળ FD માં', 'વધુ જોખમી યોજનાઓમાં'] },
+          ta: { title: '4. சேமிப்பு மற்றும் அவசர நிதி திட்டமிடல்', meaning: 'மருத்துவச் செலவுகள் அல்லது வருமான இழப்பு போன்ற எதிர்பாராத அவசரநிலைகளுக்காக வைக்கப்படும் பணம்.', why: 'திடீர் நெருக்கடிகளின் போது அதிக வட்டிக்கு கடன் வாங்குவதிலிருந்து குடும்பத்தைப் பாதுகாக்கிறது.', how: '3 முதல் 6 மாத அத்தியாவசிய வீட்டுச் செலவுகளை வங்கிக் கணக்கு அல்லது FD-யில் சேமியுங்கள்.', example: 'மாதாந்திர அடிப்படை செலவு ₹12,000 என்றால், ₹36,000–₹72,000 அவசர நிதி இலக்கு வையுங்கள்.', mistake: 'ஷாப்பிங், திருமணங்கள் அல்லது போன் வாங்க அவசர நிதியைப் பயன்படுத்துவது.', action: 'இன்றே உங்கள் அவசர நிதி இலக்கைக் கணக்கிடுங்கள்.', toolName: 'அவசர நிதி கால்குலேட்டரைத் திறக்கவும்', q: 'அவசர நிதியை எங்கே வைத்திருக்க வேண்டும்?', opts: ['பாதுகாப்பான சேமிப்புக் கணக்கு அல்லது நெகிழ்வான FD-யில்', 'அதிக ஆபத்துள்ள திட்டங்களில்'] },
+          bn: { title: '৪. সঞ্চয় ও জরুরি তহবিল পরিকল্পনা', meaning: 'চিকিৎসা ব্যয় বা আয় বন্ধ হওয়ার মতো অপ্রত্যাশিত জরুরি অবস্থার জন্য আলাদা রাখা অর্থ।', why: 'হঠাৎ বিপদের সময় পরিবারকে উচ্চ সুদের ঋণ নেওয়া থেকে রক্ষা করে।', how: 'পরিবারের ৩ থেকে ৬ মাসের প্রয়োজনীয় খরচের সমান টাকা নিরাপদ ব্যাংক অ্যাকাউন্ট বা FD-তে রাখুন।', example: 'মাসিক মৌলিক খরচ ₹১২,০০০ হলে ₹৩৬,০০০–₹৭২,০০০ জরুরি তহবিল তৈরি করুন।', mistake: 'কেনাকাটা, বিয়ে বা নতুন ফোন কেনার জন্য জরুরি সঞ্চয় খরচ করা।', action: 'আজই আপনার জরুরি তহবিলের লক্ষ্য হিসাব করুন।', toolName: 'জরুরি তহবিল ক্যালকুলেটর খুলুন', q: 'জরুরি তহবিল কোথায় রাখা উচিত?', opts: ['নিরাপদ সঞ্চয় অ্যাকাউন্ট বা সহজ FD-তে', 'অত্যধিক ঝুঁকিপূর্ণ স্কিমে'] }
         }
       },
       {
         id: 5, lvl: 'Beginner', toolLink: '#money-tools', ans: 0,
         content: {
-          en: {
-            title: '5. Banking Fundamentals',
-            meaning: 'Understanding Savings Accounts, KYC, Nomination, Recurring Deposits (RD), and Fixed Deposits (FD).',
-            why: 'Gives women direct control over government DBT transfers and safe interest.',
-            how: 'Use RD for disciplined monthly savings and FD to lock lump sums safely.',
-            example: 'A ₹1,000/month Post Office or Bank RD builds steady savings over 1–5 years.',
-            mistake: 'Leaving the Nominee field blank on bank accounts.',
-            action: 'Verify nominee registration on your bank accounts.',
-            toolName: 'Try Recurring Simulator',
-            q: 'Why is adding a Bank Nominee important?',
-            opts: ['Smooth claim transfer to family in an emergency', 'Doubles interest rate']
-          },
-          mr: {
-            title: '५. बँकिंगची मूलभूत माहिती',
-            meaning: 'बचत खाते, KYC, नॉमिनेशन (वारस नोंद), रिकरिंग डिपॉझिट (RD) आणि मुदत ठेव (FD) समजून घेणे.',
-            why: 'सरकारी योजनांचे थेट पैसे (DBT) आणि सुरक्षित व्याजावर महिलांचे थेट नियंत्रण राहते.',
-            how: 'दरमहा नियमित बचतीसाठी RD आणि एकरकमी रकमेसाठी सुरक्षित FD वापरा.',
-            example: 'दरमहा ₹१,००० ची पोस्ट ऑफिस किंवा बँक RD १ ते ५ वर्षांत चांगली बचत घडवते.',
-            mistake: 'बँक खात्यावर नॉमिनी (वारस) नोंद न करणे.',
-            action: 'तुमच्या बँक खात्यावर नॉमिनी नोंदवलेला आहे का ते तपासा.',
-            toolName: 'बचत सिम्युलेटर पहा',
-            q: 'बँक खात्यात नॉमिनी (वारस) जोडणे का महत्त्वाचे आहे?',
-            opts: ['आणीबाणीत कुटुंबाला पैसे सहज मिळावेत म्हणून', 'व्याजदर दुप्पट होतो म्हणून']
-          },
-          hi: {
-            title: '५. बैंकिंग की बुनियादी बातें',
-            meaning: 'बचत खाता, KYC, नॉमिनेशन, आवर्ती जमा (RD) और सावधि जमा (FD) को समझना।',
-            why: 'सरकारी DBT लाभ और सुरक्षित ब्याज पर महिलाओं का सीधा नियंत्रण रहता है।',
-            how: 'नियमित मासिक बचत के लिए RD और एकमुश्त राशि के लिए सुरक्षित FD का उपयोग करें।',
-            example: '₹1,000/माह की पोस्ट ऑफिस या बैंक RD 1–5 वर्षों में अच्छी बचत बनाती है।',
-            mistake: 'बैंक खाते में नॉमिनी का नाम खाली छोड़ देना।',
-            action: 'अपने बैंक खातों में नॉमिनी पंजीकरण की जांच करें।',
-            toolName: 'बचत सिम्युलेटर आज़माएं',
-            q: 'बैंक खाते में नॉमिनी जोड़ना क्यों महत्वपूर्ण है?',
-            opts: ['आपात स्थिति में परिवार को आसानी से दावा मिल सके', 'ब्याज दर दोगुनी हो जाती है']
-          },
-          gu: {
-            title: '૫. બેંકિંગની મૂળભૂત માહિતી',
-            meaning: 'બચત ખાતું, KYC, નોમિનેશન (વારસદાર), રિકરિંગ ડિપોઝિટ (RD) અને ફિક્સ્ડ ડિપોઝિટ (FD) ની સમજ.',
-            why: 'સરકારી DBT સહાય અને સુરક્ષિત વ્યાજ પર મહિલાઓનું સીધું નિયંત્રણ રહે છે.',
-            how: 'નિયમિત માસિક બચત માટે RD અને એકસામટી રકમ માટે સુરક્ષિત FD નો ઉપયોગ કરો.',
-            example: 'દર મહિને ₹૧,૦૦૦ ની પોસ્ટ ઓફિસ કે બેંક RD ૧–૫ વર્ષમાં સારી બચત કરે છે.',
-            mistake: 'બેંક ખાતામાં નોમિનીની વિગત ખાલી રાખવી.',
-            action: 'તમારા બેંક ખાતામાં નોમિની નોંધાયેલ છે કે નહીં તે તપાસો.',
-            toolName: 'બચત સિમ્યુલેટર જુઓ',
-            q: 'બેંક ખાતામાં નોમિની ઉમેરવું શા માટે મહત્વપૂર્ણ છે?',
-            opts: ['કટોકટીમાં પરિવારને સરળતાથી રકમ મળી શકે તે માટે', 'વ્યાજ દર બમણો થાય છે']
-          },
-          ta: {
-            title: '5. வங்கிச் செயல்பாட்டின் அடிப்படைகள்',
-            meaning: 'சேமிப்புக் கணக்கு, KYC, வாரிசு நியமனம் (Nomination), RD மற்றும் FD ஆகியவற்றைப் புரிந்துகொள்ளுதல்.',
-            why: 'அரசு நலத்திட்டப் பணம் (DBT) மற்றும் பாதுகாப்பான வட்டியின் மீது பெண்களுக்கு நேரடி கட்டுப்பாட்டைத் தருகிறது.',
-            how: 'மாதாந்திர சேமிப்பிற்கு RD-யையும், மொத்தத் தொகைக்கு பாதுகாப்பான FD-யையும் பயன்படுத்துங்கள்.',
-            example: 'மாதம் ₹1,000 அஞ்சலக அல்லது வங்கி RD 1–5 ஆண்டுகளில் நிலையான சேமிப்பை உருவாக்கும்.',
-            mistake: 'வங்கிக் கணக்குகளில் நாமினி (வாரிசு) பெயரைச் சேர்க்காமல் விடுவது.',
-            action: 'உங்கள் வங்கிக் கணக்குகளில் நாமினி பதிவு செய்யப்பட்டுள்ளதா எனச் சரிபார்க்கவும்.',
-            toolName: 'சேமிப்பு சிமுலேட்டரை முயற்சிக்கவும்',
-            q: 'வங்கிக் கணக்கில் நாமினி சேர்ப்பது ஏன் முக்கியம்?',
-            opts: ['அவசரநிலையில் குடும்பத்திற்கு பணம் எளிதாகக் கிடைக்க', 'வட்டி விகிதம் இரட்டிப்பாகும்']
-          },
-          bn: {
-            title: '৫. ব্যাংকিংয়ের মৌলিক বিষয়সমূহ',
-            meaning: 'সেভিংস অ্যাকাউন্ট, KYC, নমিনেশন, রেকারিং ডিপোজিট (RD) এবং ফিক্সড ডিপোজিট (FD) বোঝা।',
-            why: 'সরকারি DBT টাকা এবং নিরাপদ সুদের ওপর নারীদের সরাসরি নিয়ন্ত্রণ থাকে।',
-            how: 'নিয়মিত মাসিক সঞ্চয়ের জন্য RD এবং এককালীন টাকার জন্য নিরাপদ FD ব্যবহার করুন।',
-            example: 'মাসে ₹১,০০০ পোস্ট অফিস বা ব্যাংক RD ১–৫ বছরে ভালো সঞ্চয় গড়ে তোলে।',
-            mistake: 'ব্যাংক অ্যাকাউন্টে নমিনির ঘর খালি রাখা।',
-            action: 'আপনার ব্যাংক অ্যাকাউন্টে নমিনি নথিভুক্ত আছে কি না তা যাচাই করুন।',
-            toolName: 'সঞ্চয় সিমুলেটর দেখুন',
-            q: 'ব্যাংক অ্যাকাউন্টে নমিনি যোগ করা কেন গুরুত্বপূর্ণ?',
-            opts: ['জরুরি অবস্থায় পরিবার যাতে সহজে টাকা পায়', 'সুদের হার দ্বিগুণ হয়']
-          }
+          en: { title: '5. Banking Fundamentals', meaning: 'Understanding Savings Accounts, KYC, Nomination, Recurring Deposits (RD), and Fixed Deposits (FD).', why: 'Gives women direct control over government DBT transfers and safe interest.', how: 'Use RD for disciplined monthly savings and FD to lock lump sums safely.', example: 'A ₹1,000/month Post Office or Bank RD builds steady savings over 1–5 years.', mistake: 'Leaving the Nominee field blank on bank accounts.', action: 'Verify nominee registration on your bank accounts.', toolName: 'Try Recurring Simulator', q: 'Why is adding a Bank Nominee important?', opts: ['Smooth claim transfer to family in an emergency', 'Doubles interest rate'] },
+          mr: { title: '५. बँकिंगची मूलभूत माहिती', meaning: 'बचत खाते, KYC, नॉमिनेशन (वारस नोंद), रिकरिंग डिपॉझिट (RD) आणि मुदत ठेव (FD) समजून घेणे.', why: 'सरकारी योजनांचे थेट पैसे (DBT) आणि सुरक्षित व्याजावर महिलांचे थेट नियंत्रण राहते.', how: 'दरमहा नियमित बचतीसाठी RD आणि एकरकमी रकमेसाठी सुरक्षित FD वापरा.', example: 'दरमहा ₹१,००० ची पोस्ट ऑफिस किंवा बँक RD १ ते ५ वर्षांत चांगली बचत घडवते.', mistake: 'बँक खात्यावर नॉमिनी (वारस) नोंद न करणे.', action: 'तुमच्या बँक खात्यावर नॉमिनी नोंदवलेला आहे का ते तपासा.', toolName: 'बचत सिम्युलेटर पहा', q: 'बँक खात्यात नॉमिनी (वारस) जोडणे का महत्त्वाचे आहे?', opts: ['आणीबाणीत कुटुंबाला पैसे सहज मिळावेत म्हणून', 'व्याजदर दुप्पट होतो म्हणून'] },
+          hi: { title: '५. बैंकिंग की बुनियादी बातें', meaning: 'बचत खाता, KYC, नॉमिनेशन, आवर्ती जमा (RD) और सावधि जमा (FD) को समझना।', why: 'सरकारी DBT लाभ और सुरक्षित ब्याज पर महिलाओं का सीधा नियंत्रण रहता है।', how: 'नियमित मासिक बचत के लिए RD और एकमुश्त राशि के लिए सुरक्षित FD का उपयोग करें।', example: '₹1,000/माह की पोस्ट ऑफिस या बैंक RD 1–5 वर्षों में अच्छी बचत बनाती है।', mistake: 'बैंक खाते में नॉमिनी का नाम खाली छोड़ देना।', action: 'अपने बैंक खातों में नॉमिनी पंजीकरण की जांच करें।', toolName: 'बचत सिम्युलेटर आज़माएं', q: 'बैंक खाते में नॉमिनी जोड़ना क्यों महत्वपूर्ण है?', opts: ['आपात स्थिति में परिवार को आसानी से दावा मिल सके', 'ब्याज दर दोगुनी हो जाती है'] },
+          gu: { title: '૫. બેંકિંગની મૂળભૂત માહિતી', meaning: 'બચત ખાતું, KYC, નોમિનેશન (વારસદાર), રિકરિંગ ડિપોઝિટ (RD) અને ફિક્સ્ડ ડિપોઝિટ (FD) ની સમજ.', why: 'સરકારી DBT સહાય અને સુરક્ષિત વ્યાજ પર મહિલાઓનું સીધું નિયંત્રણ રહે છે.', how: 'નિયમિત માસિક બચત માટે RD અને એકસામટી રકમ માટે સુરક્ષિત FD નો ઉપયોગ કરો.', example: 'દર મહિને ₹૧,૦૦૦ ની પોસ્ટ ઓફિસ કે બેંક RD ૧–૫ વર્ષમાં સારી બચત કરે છે.', mistake: 'બેંક ખાતામાં નોમિનીની વિગત ખાલી રાખવી.', action: 'તમારા બેંક ખાતામાં નોમિની નોંધાયેલ છે કે નહીં તે તપાસો.', toolName: 'બચત સિમ્યુલેટર જુઓ', q: 'બેંક ખાતામાં નોમિની ઉમેરવું શા માટે મહત્વપૂર્ણ છે?', opts: ['કટોકટીમાં પરિવારને સરળતાથી રકમ મળી શકે તે માટે', 'વ્યાજ દર બમણો થાય છે'] },
+          ta: { title: '5. வங்கிச் செயல்பாட்டின் அடிப்படைகள்', meaning: 'சேமிப்புக் கணக்கு, KYC, வாரிசு நியமனம் (Nomination), RD மற்றும் FD ஆகியவற்றைப் புரிந்துகொள்ளுதல்.', why: 'அரசு நலத்திட்டப் பணம் (DBT) மற்றும் பாதுகாப்பான வட்டியின் மீது பெண்களுக்கு நேரடி கட்டுப்பாட்டைத் தருகிறது.', how: 'மாதாந்திர சேமிப்பிற்கு RD-யையும், மொத்தத் தொகைக்கு பாதுகாப்பான FD-யையும் பயன்படுத்துங்கள்.', example: 'மாதம் ₹1,000 அஞ்சலக அல்லது வங்கி RD 1–5 ஆண்டுகளில் நிலையான சேமிப்பை உருவாக்கும்.', mistake: 'வங்கிக் கணக்குகளில் நாமினி (வாரிசு) பெயரைச் சேர்க்காமல் விடுவது.', action: 'உங்கள் வங்கிக் கணக்குகளில் நாமினி பதிவு செய்யப்பட்டுள்ளதா எனச் சரிபார்க்கவும்.', toolName: 'சேமிப்பு சிமுலேட்டரை முயற்சிக்கவும்', q: 'வங்கிக் கணக்கில் நாமினி சேர்ப்பது ஏன் முக்கியம்?', opts: ['அவசரநிலையில் குடும்பத்திற்கு பணம் எளிதாகக் கிடைக்க', 'வட்டி விகிதம் இரட்டிப்பாகும்'] },
+          bn: { title: '৫. ব্যাংকিংয়ের মৌলিক বিষয়সমূহ', meaning: 'সেভিংস অ্যাকাউন্ট, KYC, নমিনেশন, রেকারিং ডিপোজিট (RD) এবং ফিক্সড ডিপোজিট (FD) বোঝা।', why: 'সরকারি DBT টাকা এবং নিরাপদ সুদের ওপর নারীদের সরাসরি নিয়ন্ত্রণ থাকে।', how: 'নিয়মিত মাসিক সঞ্চয়ের জন্য RD এবং এককালীন টাকার জন্য নিরাপদ FD ব্যবহার করুন।', example: 'মাসে ₹১,০০০ পোস্ট অফিস বা ব্যাংক RD ১–৫ বছরে ভালো সঞ্চয় গড়ে তোলে।', mistake: 'ব্যাংক অ্যাকাউন্টে নমিনির ঘর খালি রাখা।', action: 'আপনার ব্যাংক অ্যাকাউন্টে নমিনি নথিভুক্ত আছে কি না তা যাচাই করুন।', toolName: 'সঞ্চয় সিমুলেটর দেখুন', q: 'ব্যাংক অ্যাকাউন্টে নমিনি যোগ করা কেন গুরুত্বপূর্ণ?', opts: ['জরুরি অবস্থায় পরিবার যাতে সহজে টাকা পায়', 'সুদের হার দ্বিগুণ হয়'] }
         }
       },
       {
         id: 6, lvl: 'Intermediate', toolLink: '#money-tools', ans: 0,
         content: {
-          en: {
-            title: '6. Interest & Compounding',
-            meaning: 'Earning returns not only on your deposit, but also on previously accumulated interest.',
-            why: 'Time multiplies small monthly savings into substantial wealth over 10–15 years.',
-            how: 'Formula: A = P(1 + r/n)^(nt). Starting early beats starting late with larger sums.',
-            example: '₹2,000/month for 15 years at 8% grows to ~₹6.96 Lakh (₹3.60L deposit + ₹3.36L growth).',
-            mistake: 'Breaking long-term compounding deposits early for non-urgent wants.',
-            action: 'Compare Simple vs. Compound growth in Money Tools.',
-            toolName: 'Open Compound Simulator',
-            q: 'Why does Compound Interest grow faster than Simple Interest?',
-            opts: ['Interest earns additional interest over time', 'It has no time duration']
-          },
-          mr: {
-            title: '६. व्याज आणि चक्रवाढ (Compounding)',
-            meaning: 'फक्त मुद्दल रकमेवरच नव्हे, तर जमा झालेल्या व्याजावरही पुन्हा व्याज मिळणे.',
-            why: 'वेळेनुसार लहान मासिक बचतीचे १०–१५ वर्षांत मोठ्या संपत्तीत रूपांतर होते.',
-            how: 'सूत्र: A = P(1 + r/n)^(nt). लवकर सुरुवात केल्यास जास्त फायदा होतो.',
-            example: 'दरमहा ₹२,००० प्रमाणे १५ वर्षे ८% दराने ~₹६.९६ लाख होतात (₹३.६० लाख ठेव + ₹३.३६ लाख वाढ).',
-            mistake: 'अनावश्यक गोष्टींसाठी दीर्घकालीन चक्रवाढ ठेव मुदतीपूर्वी मोडणे.',
-            action: 'मनी टूल्समध्ये साधे व्याज आणि चक्रवाढ वाढ यांची तुलना करा.',
-            toolName: 'चक्रवाढ सिम्युलेटर उघडा',
-            q: 'चक्रवाढ व्याज साध्या व्याजापेक्षा वेगाने का वाढते?',
-            opts: ['कारण व्याजावरही पुन्हा व्याज मिळत राहते', 'कारण त्याला कालावधी नसतो']
-          },
-          hi: {
-            title: '६. ब्याज और चक्रवृद्धि (Compounding)',
-            meaning: 'केवल मूलधन पर ही नहीं, बल्कि पहले से जमा ब्याज पर भी ब्याज कमाना।',
-            why: 'समय के साथ छोटी मासिक बचत 10–15 वर्षों में बड़ी पूंजी बन जाती है।',
-            how: 'सूत्र: A = P(1 + r/n)^(nt)। जल्दी शुरुआत करना देर से शुरू करने से बेहतर है।',
-            example: '₹2,000/माह 15 वर्षों तक 8% पर ~₹6.96 लाख हो जाते हैं (₹3.60 लाख जमा + ₹3.36 लाख लाभ)।',
-            mistake: 'गैर-जरूरी इच्छाओं के लिए दीर्घकालिक बचत को समय से पहले तोड़ना।',
-            action: 'मनी टूल्स में साधारण और चक्रवृद्धि ब्याज की तुलना करें।',
-            toolName: 'चक्रवृद्धि सिम्युलेटर खोलें',
-            q: 'चक्रवृद्धि ब्याज साधारण ब्याज की तुलना में तेजी से क्यों बढ़ता है?',
-            opts: ['क्योंकि समय के साथ ब्याज पर भी ब्याज मिलता है', 'क्योंकि इसमें समय नहीं होता']
-          },
-          gu: {
-            title: '૬. વ્યાજ અને ચક્રવૃદ્ધિ (Compounding)',
-            meaning: 'માત્ર મૂળ રકમ પર જ નહીં, પરંતુ અગાઉ જમા થયેલા વ્યાજ પર પણ વ્યાજ મળવું.',
-            why: 'સમય જતાં નાની માસિક બચત ૧૦–૧૫ વર્ષમાં મોટી સંપત્તિ બની જાય છે.',
-            how: 'સૂત્ર: A = P(1 + r/n)^(nt). વહેલી શરૂઆત કરવાથી વધુ ફાયદો થાય છે.',
-            example: 'દર મહિને ₹૨,૦૦૦ લેખે ૧૫ વર્ષ સુધી ૮% દરે ~₹૬.૯૬ લાખ થાય છે (₹૩.૬૦ લાખ જમા + ₹૩.૩૬ લાખ વૃદ્ધિ).',
-            mistake: 'બિનજરૂરી શોખ માટે લાંબા ગાળાની બચત સમય પહેલા તોડવી.',
-            action: 'મની ટૂલ્સમાં સાદું વ્યાજ અને ચક્રવૃદ્ધિ વૃદ્ધિની સરખામણી કરો.',
-            toolName: 'ચક્રવૃદ્ધિ સિમ્યુલેટર ખોલો',
-            q: 'ચક્રવૃદ્ધિ વ્યાજ સાદા વ્યાજ કરતાં ઝડપથી કેમ વધે છે?',
-            opts: ['કારણ કે સમય સાથે વ્યાજ પર પણ વ્યાજ મળે છે', 'તેમાં કોઈ સમયગાળો નથી હોતો']
-          },
-          ta: {
-            title: '6. வட்டி மற்றும் கூட்டு வட்டி (Compounding)',
-            meaning: 'உங்கள் அசல் தொகைக்கு மட்டுமல்லாமல், ஏற்கனவே சேர்ந்த வட்டிக்கும் சேர்த்து வட்டி பெறுவது.',
-            why: 'காலப்போக்கில் சிறிய மாதாந்திர சேமிப்பு 10–15 ஆண்டுகளில் பெரிய செல்வமாகப் பெருகும்.',
-            how: 'சூத்திரம்: A = P(1 + r/n)^(nt). சீக்கிரம் தொடங்குவது அதிக பலன் தரும்.',
-            example: 'மாதம் ₹2,000 வீதம் 15 ஆண்டுகளுக்கு 8% வட்டியில் ~₹6.96 லட்சமாக வளரும்.',
-            mistake: 'அவசரமற்ற தேவைகளுக்காக நீண்ட கால சேமிப்பை முன்கூட்டியே எடுப்பது.',
-            action: 'மனி டூல்ஸில் தனி வட்டி மற்றும் கூட்டு வட்டி வளர்ச்சியை ஒப்பிடுங்கள்.',
-            toolName: 'கூட்டு வட்டி சிமுலேட்டரைத் திறக்கவும்',
-            q: 'தனி வட்டியை விட கூட்டு வட்டி ஏன் வேகமாக வளர்கிறது?',
-            opts: ['காலப்போக்கில் வட்டிக்கும் வட்டி கிடைப்பதால்', 'அதற்கு கால அளவு இல்லை']
-          },
-          bn: {
-            title: '৬. সুদ ও চক্রবৃদ্ধি (Compounding)',
-            meaning: 'শুধু মূলধনের ওপর নয়, বরং পূর্বে জমে থাকা সুদের ওপরও সুদ পাওয়া।',
-            why: 'সময়ের সাথে সাথে ছোট মাসিক সঞ্চয় ১০–১৫ বছরে বড় সম্পদে পরিণত হয়।',
-            how: 'সূত্র: A = P(1 + r/n)^(nt)। তাড়াতাড়ি শুরু করলে বেশি লাভ হয়।',
-            example: 'মাসে ₹২,০০০ করে ১৫ বছর ৮% হারে ~₹৬.৯৬ লক্ষ হয় (₹৩.৬০ লক্ষ জমা + ₹৩.৩৬ লক্ষ বৃদ্ধি)।',
-            mistake: 'অপ্রয়োজনীয় শখের জন্য দীর্ঘমেয়াদী সঞ্চয় সময়ের আগে ভেঙে ফেলা।',
-            action: 'মানি টুলসে সরল ও চক্রবৃদ্ধি সুদের তুলনা করুন।',
-            toolName: 'চক্রবৃদ্ধি সিমুলেটর খুলুন',
-            q: 'সরল সুদের চেয়ে চক্রবৃদ্ধি সুদ দ্রুত বাড়ে কেন?',
-            opts: ['সময়ের সাথে সুদের ওপরও সুদ পাওয়া যায় বলে', 'এর কোনো সময়সীমা নেই']
-          }
+          en: { title: '6. Interest & Compounding', meaning: 'Earning returns not only on your deposit, but also on previously accumulated interest.', why: 'Time multiplies small monthly savings into substantial wealth over 10–15 years.', how: 'Formula: A = P(1 + r/n)^(nt). Starting early beats starting late with larger sums.', example: '₹2,000/month for 15 years at 8% grows to ~₹6.96 Lakh (₹3.60L deposit + ₹3.36L growth).', mistake: 'Breaking long-term compounding deposits early for non-urgent wants.', action: 'Compare Simple vs. Compound growth in Money Tools.', toolName: 'Open Compound Simulator', q: 'Why does Compound Interest grow faster than Simple Interest?', opts: ['Interest earns additional interest over time', 'It has no time duration'] },
+          mr: { title: '६. व्याज आणि चक्रवाढ (Compounding)', meaning: 'फक्त मुद्दल रकमेवरच नव्हे, तर जमा झालेल्या व्याजावरही पुन्हा व्याज मिळणे.', why: 'वेळेनुसार लहान मासिक बचतीचे १०–१५ वर्षांत मोठ्या संपत्तीत रूपांतर होते.', how: 'सूत्र: A = P(1 + r/n)^(nt). लवकर सुरुवात केल्यास जास्त फायदा होतो.', example: 'दरमहा ₹२,००० प्रमाणे १५ वर्षे ८% दराने ~₹६.९६ लाख होतात (₹३.६० लाख ठेव + ₹३.३६ लाख वाढ).', mistake: 'अनावश्यक गोष्टींसाठी दीर्घकालीन चक्रवाढ ठेव मुदतीपूर्वी मोडणे.', action: 'मनी टूल्समध्ये साधे व्याज आणि चक्रवाढ वाढ यांची तुलना करा.', toolName: 'चक्रवाढ सिम्युलेटर उघडा', q: 'चक्रवाढ व्याज साध्या व्याजापेक्षा वेगाने का वाढते?', opts: ['कारण व्याजावरही पुन्हा व्याज मिळत राहते', 'कारण त्याला कालावधी नसतो'] },
+          hi: { title: '६. ब्याज और चक्रवृद्धि (Compounding)', meaning: 'केवल मूलधन पर ही नहीं, बल्कि पहले से जमा ब्याज पर भी ब्याज कमाना।', why: 'समय के साथ छोटी मासिक बचत 10–15 वर्षों में बड़ी पूंजी बन जाती है।', how: 'सूत्र: A = P(1 + r/n)^(nt)। जल्दी शुरुआत करना देर से शुरू करने से बेहतर है।', example: '₹2,000/माह 15 वर्षों तक 8% पर ~₹6.96 लाख हो जाते हैं (₹3.60 लाख जमा + ₹3.36 लाख लाभ)।', mistake: 'गैर-जरूरी इच्छाओं के लिए दीर्घकालिक बचत को समय से पहले तोड़ना।', action: 'मनी टूल्स में साधारण और चक्रवृद्धि ब्याज की तुलना करें।', toolName: 'चक्रवृद्धि सिम्युलेटर खोलें', q: 'चक्रवृद्धि ब्याज साधारण ब्याज की तुलना में तेजी से क्यों बढ़ता है?', opts: ['क्योंकि समय के साथ ब्याज पर भी ब्याज मिलता है', 'क्योंकि इसमें समय नहीं होता'] },
+          gu: { title: '૬. વ્યાજ અને ચક્રવૃદ્ધિ (Compounding)', meaning: 'માત્ર મૂળ રકમ પર જ નહીં, પરંતુ અગાઉ જમા થયેલા વ્યાજ પર પણ વ્યાજ મળવું.', why: 'સમય જતાં નાની માસિક બચત ૧૦–૧૫ વર્ષમાં મોટી સંપત્તિ બની જાય છે.', how: 'સૂત્ર: A = P(1 + r/n)^(nt). વહેલી શરૂઆત કરવાથી વધુ ફાયદો થાય છે.', example: 'દર મહિને ₹૨,૦૦૦ લેખે ૧૫ વર્ષ સુધી ૮% દરે ~₹૬.૯૬ લાખ થાય છે (₹૩.૬૦ લાખ જમા + ₹૩.૩૬ લાખ વૃદ્ધિ).', mistake: 'બિનજરૂરી શોખ માટે લાંબા ગાળાની બચત સમય પહેલા તોડવી.', action: 'મની ટૂલ્સમાં સાદું વ્યાજ અને ચક્રવૃદ્ધિ વૃદ્ધિની સરખામણી કરો.', toolName: 'ચક્રવૃદ્ધિ સિમ્યુલેટર ખોલો', q: 'ચક્રવૃદ્ધિ વ્યાજ સાદા વ્યાજ કરતાં ઝડપથી કેમ વધે છે?', opts: ['કારણ કે સમય સાથે વ્યાજ પર પણ વ્યાજ મળે છે', 'તેમાં કોઈ સમયગાળો નથી હોતો'] },
+          ta: { title: '6. வட்டி மற்றும் கூட்டு வட்டி (Compounding)', meaning: 'உங்கள் அசல் தொகைக்கு மட்டுமல்லாமல், ஏற்கனவே சேர்ந்த வட்டிக்கும் சேர்த்து வட்டி பெறுவது.', why: 'காலப்போக்கில் சிறிய மாதாந்திர சேமிப்பு 10–15 ஆண்டுகளில் பெரிய செல்வமாகப் பெருகும்.', how: 'சூத்திரம்: A = P(1 + r/n)^(nt). சீக்கிரம் தொடங்குவது அதிக பலன் தரும்.', example: 'மாதம் ₹2,000 வீதம் 15 ஆண்டுகளுக்கு 8% வட்டியில் ~₹6.96 லட்சமாக வளரும்.', mistake: 'அவசரமற்ற தேவைகளுக்காக நீண்ட கால சேமிப்பை முன்கூட்டியே எடுப்பது.', action: 'மனி டூல்ஸில் தனி வட்டி மற்றும் கூட்டு வட்டி வளர்ச்சியை ஒப்பிடுங்கள்.', toolName: 'கூட்டு வட்டி சிமுலேட்டரைத் திறக்கவும்', q: 'தனி வட்டியை விட கூட்டு வட்டி ஏன் வேகமாக வளர்கிறது?', opts: ['காலப்போக்கில் வட்டிக்கும் வட்டி கிடைப்பதால்', 'அதற்கு கால அளவு இல்லை'] },
+          bn: { title: '৬. সুদ ও চক্রবৃদ্ধি (Compounding)', meaning: 'শুধু মূলধনের ওপর নয়, বরং পূর্বে জমে থাকা সুদের ওপরও সুদ পাওয়া।', why: 'সময়ের সাথে সাথে ছোট মাসিক সঞ্চয় ১০–১৫ বছরে বড় সম্পদে পরিণত হয়।', how: 'সূত্র: A = P(1 + r/n)^(nt)। তাড়াতাড়ি শুরু করলে বেশি লাভ হয়।', example: 'মাসে ₹২,০০০ করে ১৫ বছর ৮% হারে ~₹৬.৯৬ লক্ষ হয় (₹৩.৬০ লক্ষ জমা + ₹৩.৩৬ লক্ষ বৃদ্ধি)।', mistake: 'অপ্রয়োজনীয় শখের জন্য দীর্ঘমেয়াদী সঞ্চয় সময়ের আগে ভেঙে ফেলা।', action: 'মানি টুলসে সরল ও চক্রবৃদ্ধি সুদের তুলনা করুন।', toolName: 'চক্রবৃদ্ধি সিমুলেটর খুলুন', q: 'সরল সুদের চেয়ে চক্রবৃদ্ধি সুদ দ্রুত বাড়ে কেন?', opts: ['সময়ের সাথে সুদের ওপরও সুদ পাওয়া যায় বলে', 'এর কোনো সময়সীমা নেই'] }
         }
       },
       {
         id: 7, lvl: 'Intermediate', toolLink: '#money-tools', ans: 0,
         content: {
-          en: {
-            title: '7. Inflation & Purchasing Power',
-            meaning: 'The gradual rise in prices of everyday goods and education over time.',
-            why: 'Cash kept idle at home loses real buying power every year.',
-            how: 'At 6% inflation, something costing ₹1,000 today costs ~₹1,790 in 10 years.',
-            example: 'College tuition fees double roughly every 10–12 years due to inflation.',
-            mistake: 'Keeping 10-year goal money in idle cash at home.',
-            action: 'Plan long-term goals using inflation-beating savings instruments.',
-            toolName: 'Open Savings Goal Planner',
-            q: 'If inflation is 6% and bank interest is 3%, what happens to purchasing power?',
-            opts: ['It decreases over time', 'It doubles']
-          },
-          mr: {
-            title: '७. महागाई आणि क्रयशक्ती (Purchasing Power)',
-            meaning: 'काळानुसार दैनंदिन वस्तू आणि शिक्षणाच्या किमतींमध्ये होणारी सतत वाढ.',
-            why: 'घरात पडून राहिलेल्या रोख पैशांची खरेदी करण्याची ताकद दरवर्षी कमी होते.',
-            how: '६% महागाई दराने आज ₹१,००० ला मिळणारी वस्तू १० वर्षांनी ~₹१,७९० ला मिळेल.',
-            example: 'महागाईमुळे कॉलेजची फी साधारण दर १०–१२ वर्षांनी दुप्पट होते.',
-            mistake: '१० वर्षांनंतरच्या ध्येयासाठी पैसे घरात रोख स्वरूपात ठेवणे.',
-            action: 'महागाईवर मात करणाऱ्या बचत साधनांमध्ये दीर्घकालीन ध्येयांचे नियोजन करा.',
-            toolName: 'बचत ध्येय प्लॅनर उघडा',
-            q: 'जर महागाई ६% असेल आणि बँक व्याज ३% असेल, तर पैशांच्या क्रयशक्तीचे काय होते?',
-            opts: ['काळानुसार ती कमी होते', 'ती दुप्पट होते']
-          },
-          hi: {
-            title: '७. महंगाई और क्रय शक्ति (Purchasing Power)',
-            meaning: 'समय के साथ रोजमर्रा की वस्तुओं और शिक्षा की कीमतों में होने वाली क्रमिक वृद्धि।',
-            why: 'घर में बेकार रखी नकदी की खरीदने की शक्ति हर साल कम होती जाती है।',
-            how: '6% महंगाई पर आज ₹1,000 की वस्तु 10 साल बाद ~₹1,790 की होगी।',
-            example: 'महंगाई के कारण कॉलेज की फीस लगभग हर 10–12 साल में दोगुनी हो जाती है।',
-            mistake: '10 साल के लक्ष्य के पैसे घर में नकद रखना।',
-            action: 'महंगाई को मात देने वाले बचत माध्यमों से दीर्घकालिक लक्ष्य बनाएं।',
-            toolName: 'बचत लक्ष्य प्लानर खोलें',
-            q: 'यदि महंगाई 6% है और बैंक ब्याज 3% है, तो क्रय शक्ति का क्या होता है?',
-            opts: ['समय के साथ यह कम हो जाती है', 'यह दोगुनी हो जाती है']
-          },
-          gu: {
-            title: '૭. મોંઘવારી અને ખરીદ શક્તિ (Purchasing Power)',
-            meaning: 'સમય જતાં રોજિંદી વસ્તુઓ અને શિક્ષણના ભાવમાં થતો ક્રમિક વધારો.',
-            why: 'ઘરમાં પડી રહેલા રોકડ નાણાંની ખરીદ શક્તિ દર વર્ષે ઘટતી જાય છે.',
-            how: '૬% મોંઘવારી દરે આજે ₹૧,૦૦૦ ની વસ્તુ ૧૦ વર્ષ પછી ~₹૧,૭૯૦ ની થશે.',
-            example: 'મોંઘવારીને કારણે કોલેજની ફી દર ૧૦–૧૨ વર્ષે બમણી થાય છે.',
-            mistake: '૧૦ વર્ષ પછીના ધ્યેય માટે પૈસા ઘરમાં રોકડા રાખવા.',
-            action: 'મોંઘવારીને માત આપતા બચત સાધનોમાં લાંબા ગાળાનું આયોજન કરો.',
-            toolName: 'બચત ધ્યેય પ્લાનર ખોલો',
-            q: 'જો મોંઘવારી ૬% હોય અને બેંક વ્યાજ ૩% હોય, તો ખરીદ શક્તિનું શું થાય?',
-            opts: ['સમય જતાં તે ઘટે છે', 'તે બમણી થાય છે']
-          },
-          ta: {
-            title: '7. பணவீக்கம் மற்றும் வாங்கும் திறன்',
-            meaning: 'காலப்போக்கில் அன்றாடப் பொருட்கள் மற்றும் கல்வியின் விலைகள் படிப்படியாக உயர்தல்.',
-            why: 'வீட்டில் சும்மா வைத்திருக்கும் பணத்தின் வாங்கும் திறன் ஒவ்வொரு ஆண்டும் குறைகிறது.',
-            how: '6% பணவீக்கத்தில் இன்று ₹1,000 மதிப்புள்ள பொருள் 10 ஆண்டுகளில் ~₹1,790 ஆகும்.',
-            example: 'பணவீக்கம் காரணமாக கல்லூரிக் கட்டணம் சுமார் 10–12 ஆண்டுகளுக்கு ஒருமுறை இரட்டிப்பாகிறது.',
-            mistake: '10 ஆண்டு இலக்கிற்கான பணத்தை வீட்டில் ரொக்கமாக வைத்திருப்பது.',
-            action: 'பணவீக்கத்தை வெல்லும் சேமிப்பு திட்டங்களில் நீண்ட கால இலக்குகளைத் திட்டமிடுங்கள்.',
-            toolName: 'சேமிப்பு இலக்கு திட்டத்தைத் திறக்கவும்',
-            q: 'பணவீக்கம் 6% ஆகவும் வங்கி வட்டி 3% ஆகவும் இருந்தால் வாங்கும் திறன் என்னவாகும்?',
-            opts: ['காலப்போக்கில் குறையும்', 'இரட்டிப்பாகும்']
-          },
-          bn: {
-            title: '৭. মুদ্রাস্ফীতি ও ক্রয়ক্ষমতা (Purchasing Power)',
-            meaning: 'সময়ের সাথে সাথে নিত্যপ্রয়োজনীয় জিনিস ও শিক্ষার দাম ধীরে ধীরে বেড়ে যাওয়া।',
-            why: 'বাড়িতে অলস পড়ে থাকা নগদ টাকার কেনার ক্ষমতা প্রতি বছর কমে যায়।',
-            how: '৬% মুদ্রাস্ফীতিতে আজকের ₹১,০০০ টাকার জিনিস ১০ বছর পর ~₹১,৭৯০ টাকা হবে।',
-            example: 'মুদ্রাস্ফীতির কারণে কলেজের ফি প্রায় প্রতি ১০–১২ বছরে দ্বিগুণ হয়।',
-            mistake: '১০ বছরের লক্ষ্যের টাকা বাড়িতে নগদ জমিয়ে রাখা।',
-            action: 'মুদ্রাস্ফীতিকে হার মানাতে পারে এমন সঞ্চয় মাধ্যমে দীর্ঘমেয়াদী পরিকল্পনা করুন।',
-            toolName: 'সঞ্চয় লক্ষ্য প্ল্যানার খুলুন',
-            q: 'মুদ্রাস্ফীতি ৬% এবং ব্যাংক সুদ ৩% হলে ক্রয়ক্ষমতার কী হয়?',
-            opts: ['সময়ের সাথে তা কমে যায়', 'তা দ্বিগুণ হয়']
-          }
+          en: { title: '7. Inflation & Purchasing Power', meaning: 'The gradual rise in prices of everyday goods and education over time.', why: 'Cash kept idle at home loses real buying power every year.', how: 'At 6% inflation, something costing ₹1,000 today costs ~₹1,790 in 10 years.', example: 'College tuition fees double roughly every 10–12 years due to inflation.', mistake: 'Keeping 10-year goal money in idle cash at home.', action: 'Plan long-term goals using inflation-beating savings instruments.', toolName: 'Open Savings Goal Planner', q: 'If inflation is 6% and bank interest is 3%, what happens to purchasing power?', opts: ['It decreases over time', 'It doubles'] },
+          mr: { title: '७. महागाई आणि क्रयशक्ती (Purchasing Power)', meaning: 'काळानुसार दैनंदिन वस्तू आणि शिक्षणाच्या किमतींमध्ये होणारी सतत वाढ.', why: 'घरात पडून राहिलेल्या रोख पैशांची खरेदी करण्याची ताकद दरवर्षी कमी होते.', how: '६% महागाई दराने आज ₹१,००० ला मिळणारी वस्तू १० वर्षांनी ~₹१,७९० ला मिळेल.', example: 'महागाईमुळे कॉलेजची फी साधारण दर १०–१२ वर्षांनी दुप्पट होते.', mistake: '१० वर्षांनंतरच्या ध्येयासाठी पैसे घरात रोख स्वरूपात ठेवणे.', action: 'महागाईवर मात करणाऱ्या बचत साधनांमध्ये दीर्घकालीन ध्येयांचे नियोजन करा.', toolName: 'बचत ध्येय प्लॅनर उघडा', q: 'जर महागाई ६% असेल आणि बँक व्याज ३% असेल, तर पैशांच्या क्रयशक्तीचे काय होते?', opts: ['काळानुसार ती कमी होते', 'ती दुप्पट होते'] },
+          hi: { title: '७. महंगाई और क्रय शक्ति (Purchasing Power)', meaning: 'समय के साथ रोजमर्रा की वस्तुओं और शिक्षा की कीमतों में होने वाली क्रमिक वृद्धि।', why: 'घर में बेकार रखी नकदी की खरीदने की शक्ति हर साल कम होती जाती है।', how: '6% महंगाई पर आज ₹1,000 की वस्तु 10 साल बाद ~₹1,790 की होगी।', example: 'महंगाई के कारण कॉलेज की फीस लगभग हर 10–12 साल में दोगुनी हो जाती है।', mistake: '10 साल के लक्ष्य के पैसे घर में नकद रखना।', action: 'महंगाई को मात देने वाले बचत माध्यमों से दीर्घकालिक लक्ष्य बनाएं।', toolName: 'बचत लक्ष्य प्लानर खोलें', q: 'यदि महंगाई 6% है और बैंक ब्याज 3% है, तो क्रय शक्ति का क्या होता है?', opts: ['समय के साथ यह कम हो जाती है', 'यह दोगुनी हो जाती है'] },
+          gu: { title: '૭. મોંઘવારી અને ખરીદ શક્તિ (Purchasing Power)', meaning: 'સમય જતાં રોજિંદી વસ્તુઓ અને શિક્ષણના ભાવમાં થતો ક્રમિક વધારો.', why: 'ઘરમાં પડી રહેલા રોકડ નાણાંની ખરીદ શક્તિ દર વર્ષે ઘટતી જાય છે.', how: '૬% મોંઘવારી દરે આજે ₹૧,૦૦૦ ની વસ્તુ ૧૦ વર્ષ પછી ~₹૧,૭૯૦ ની થશે.', example: 'મોંઘવારીને કારણે કોલેજની ફી દર ૧૦–૧૨ વર્ષે બમણી થાય છે.', mistake: '૧૦ વર્ષ પછીના ધ્યેય માટે પૈસા ઘરમાં રોકડા રાખવા.', action: 'મોંઘવારીને માત આપતા બચત સાધનોમાં લાંબા ગાળાનું આયોજન કરો.', toolName: 'બચત ધ્યેય પ્લાનર ખોલો', q: 'જો મોંઘવારી ૬% હોય અને બેંક વ્યાજ ૩% હોય, તો ખરીદ શક્તિનું શું થાય?', opts: ['સમય જતાં તે ઘટે છે', 'તે બમણી થાય છે'] },
+          ta: { title: '7. பணவீக்கம் மற்றும் வாங்கும் திறன்', meaning: 'காலப்போக்கில் அன்றாடப் பொருட்கள் மற்றும் கல்வியின் விலைகள் படிப்படியாக உயர்தல்.', why: 'வீட்டில் சும்மா வைத்திருக்கும் பணத்தின் வாங்கும் திறன் ஒவ்வொரு ஆண்டும் குறைகிறது.', how: '6% பணவீக்கத்தில் இன்று ₹1,000 மதிப்புள்ள பொருள் 10 ஆண்டுகளில் ~₹1,790 ஆகும்.', example: 'பணவீக்கம் காரணமாக கல்லூரிக் கட்டணம் சுமார் 10–12 ஆண்டுகளுக்கு ஒருமுறை இரட்டிப்பாகிறது.', mistake: '10 ஆண்டு இலக்கிற்கான பணத்தை வீட்டில் ரொக்கமாக வைத்திருப்பது.', action: 'பணவீக்கத்தை வெல்லும் சேமிப்பு திட்டங்களில் நீண்ட கால இலக்குகளைத் திட்டமிடுங்கள்.', toolName: 'சேமிப்பு இலக்கு திட்டத்தைத் திறக்கவும்', q: 'பணவீக்கம் 6% ஆகவும் வங்கி வட்டி 3% ஆகவும் இருந்தால் வாங்கும் திறன் என்னவாகும்?', opts: ['காலப்போக்கில் குறையும்', 'இரட்டிப்பாகும்'] },
+          bn: { title: '৭. মুদ্রাস্ফীতি ও ক্রয়ক্ষমতা (Purchasing Power)', meaning: 'সময়ের সাথে সাথে নিত্যপ্রয়োজনীয় জিনিস ও শিক্ষার দাম ধীরে ধীরে বেড়ে যাওয়া।', why: 'বাড়িতে অলস পড়ে থাকা নগদ টাকার কেনার ক্ষমতা প্রতি বছর কমে যায়।', how: '৬% মুদ্রাস্ফীতিতে আজকের ₹১,০০০ টাকার জিনিস ১০ বছর পর ~₹১,৭৯০ টাকা হবে।', example: 'মুদ্রাস্ফীতির কারণে কলেজের ফি প্রায় প্রতি ১০–১২ বছরে দ্বিগুণ হয়।', mistake: '১০ বছরের লক্ষ্যের টাকা বাড়িতে নগদ জমিয়ে রাখা।', action: 'মুদ্রাস্ফীতিকে হার মানাতে পারে এমন সঞ্চয় মাধ্যমে দীর্ঘমেয়াদী পরিকল্পনা করুন।', toolName: 'সঞ্চয় লক্ষ্য প্ল্যানার খুলুন', q: 'মুদ্রাস্ফীতি ৬% এবং ব্যাংক সুদ ৩% হলে ক্রয়ক্ষমতার কী হয়?', opts: ['সময়ের সাথে তা কমে যায়', 'তা দ্বিগুণ হয়'] }
         }
       },
       {
         id: 8, lvl: 'Intermediate', toolLink: '#schemes', ans: 0,
         content: {
-          en: {
-            title: '8. Investment Fundamentals',
-            meaning: 'Putting money into regulated assets (deposits, bonds, funds, gold) to grow wealth.',
-            why: 'Helps beat inflation and achieve medium and long-term life goals.',
-            how: 'Diversify across instruments and verify RBI/SEBI regulation before investing.',
-            example: 'Short-term goals in Bank FD/RD; long-term goals in diversified regulated funds.',
-            mistake: 'Trusting unregulated WhatsApp schemes promising "double money in 30 days".',
-            action: 'Separate your goals into Short (1–2 yr) and Long (5+ yr) horizons.',
-            toolName: 'View Verified Schemes',
-            q: 'Which Indian body regulates Mutual Funds?',
-            opts: ['SEBI', 'Unregistered Agents']
-          },
-          mr: {
-            title: '८. गुंतवणुकीची मूलभूत तत्त्वे',
-            meaning: 'संपत्ती वाढवण्यासाठी नियमन केलेल्या साधनांमध्ये (ठेवी, बाँड्स, फंड, सोने) पैसे गुंतवणे.',
-            why: 'महागाईवर मात करण्यास आणि मध्यम व दीर्घकालीन ध्येये पूर्ण करण्यास मदत होते.',
-            how: 'गुंतवणूक विभागून करा आणि गुंतवणूक करण्यापूर्वी RBI/SEBI मान्यता तपासा.',
-            example: 'अल्पकालीन ध्येये बँक FD/RD मध्ये; दीर्घकालीन ध्येये नियमित फंडांमध्ये ठेवा.',
-            mistake: '"३० दिवसांत पैसे दुप्पट" अशा अनधिकृत व्हॉट्सअॅप योजनांवर विश्वास ठेवणे.',
-            action: 'तुमची ध्येये अल्पकालीन (१–२ वर्षे) आणि दीर्घकालीन (५+ वर्षे) अशी विभागून घ्या.',
-            toolName: 'प्रमाणित योजना पहा',
-            q: 'भारतात म्युच्युअल फंडांचे नियमन कोणती संस्था करते?',
-            opts: ['SEBI (सेबी)', 'अनोंदणीकृत एजंट']
-          },
-          hi: {
-            title: '८. निवेश के बुनियादी सिद्धांत',
-            meaning: 'संपत्ति बढ़ाने के लिए विनियमित साधनों (जमा, बॉन्ड, फंड, सोना) में पैसा लगाना।',
-            why: 'महंगाई को मात देने और मध्यम व दीर्घकालिक लक्ष्यों को प्राप्त करने में मदद करता है।',
-            how: 'निवेश को विभिन्न माध्यमों में बांटें और पहले RBI/SEBI नियमन की जांच करें।',
-            example: 'अल्पकालिक लक्ष्य बैंक FD/RD में; दीर्घकालिक लक्ष्य विनियमित फंडों में रखें।',
-            mistake: '"30 दिन में पैसा दोगुना" करने वाली अनधिकृत व्हाट्सएप योजनाओं पर भरोसा करना।',
-            action: 'अपने लक्ष्यों को अल्पकालिक (1–2 वर्ष) और दीर्घकालिक (5+ वर्ष) में बांटें।',
-            toolName: 'सत्यापित योजनाएं देखें',
-            q: 'भारत में म्यूचुअल फंड को कौन सी संस्था नियंत्रित करती है?',
-            opts: ['SEBI (सेबी)', 'अंजीकृत एजेंट']
-          },
-          gu: {
-            title: '૮. રોકાણના મૂળભૂત સિદ્ધાંતો',
-            meaning: 'સંપત્તિ વધારવા માટે નિયમનકારી સાધનો (થાપણો, બોન્ડ, ફંડ, સોનું) માં નાણાં રોકવા.',
-            why: 'મોંઘવારીને હરાવવા અને મધ્યમ તથા લાંબા ગાળાના ધ્યેયો સિદ્ધ કરવામાં મદદ કરે છે.',
-            how: 'રોકાણને વિવિધ સાધનોમાં વહેંચો અને પહેલા RBI/SEBI માન્યતા ચકાસો.',
-            example: 'ટૂંકા ગાળાના ધ્યેય બેંક FD/RD માં; લાંબા ગાળાના ધ્યેય નિયમનકારી ફંડમાં રાખો.',
-            mistake: '"૩૦ દિવસમાં પૈસા બમણા" જેવી અનધિકૃત વોટ્સએપ યોજનાઓ પર વિશ્વાસ કરવો.',
-            action: 'તમારા ધ્યેયોને ટૂંકા (૧–૨ વર્ષ) અને લાંબા (૫+ વર્ષ) ગાળામાં વહેંચો.',
-            toolName: 'માન્ય યોજનાઓ જુઓ',
-            q: 'ભારતમાં મ્યુચ્યુઅલ ફંડનું નિયમન કઈ સંસ્થા કરે છે?',
-            opts: ['SEBI', 'અનધિકૃત એજન્ટો']
-          },
-          ta: {
-            title: '8. முதலீட்டின் அடிப்படைகள்',
-            meaning: 'செல்வத்தைப் பெருக்க ஒழுங்குபடுத்தப்பட்ட சொத்துக்களில் (வைப்புத்தொகை, பத்திரங்கள், நிதிகள்) பணத்தை முதலீடு செய்தல்.',
-            why: 'பணவீக்கத்தை வெல்லவும் நடுத்தர மற்றும் நீண்ட கால இலக்குகளை அடையவும் உதவுகிறது.',
-            how: 'முதலீடுகளைப் பிரித்து, RBI/SEBI ஒழுங்குமுறையைச் சரிபார்த்த பின் முதலீடு செய்யுங்கள்.',
-            example: 'குறுகிய கால இலக்குகளை வங்கி FD/RD-யிலும்; நீண்ட கால இலக்குகளை ஒழுங்குபடுத்தப்பட்ட நிதிகளிலும் வையுங்கள்.',
-            mistake: '"30 நாட்களில் பணம் இரட்டிப்பு" என்ற அங்கீகரிக்கப்படாத வாட்ஸ்அப் திட்டங்களை நம்புவது.',
-            action: 'உங்கள் இலக்குகளை குறுகிய (1–2 ஆண்டு) மற்றும் நீண்ட (5+ ஆண்டு) காலமாகப் பிரியுங்கள்.',
-            toolName: 'சரிபார்க்கப்பட்ட திட்டங்களைக் காண்க',
-            q: 'இந்தியாவில் மியூச்சுவல் ஃபண்டுகளை ஒழுங்குபடுத்தும் அமைப்பு எது?',
-            opts: ['SEBI', 'பதிவு செய்யப்படாத முகவர்கள்']
-          },
-          bn: {
-            title: '৮. বিনিয়োগের মৌলিক নীতিসমূহ',
-            meaning: 'সম্পদ বৃদ্ধির জন্য নিয়ন্ত্রিত মাধ্যমে (আমানত, বন্ড, ফান্ড, সোনা) অর্থ বিনিয়োগ করা।',
-            why: 'মুদ্রাস্ফীতিকে হারাতে এবং মধ্যম ও দীর্ঘমেয়াদী লক্ষ্য অর্জনে সাহায্য করে।',
-            how: 'বিনিয়োগ ভাগ করে করুন এবং আগে RBI/SEBI অনুমোদন যাচাই করুন।',
-            example: 'স্বল্পমেয়াদী লক্ষ্য ব্যাংক FD/RD-তে; দীর্ঘমেয়াদী লক্ষ্য নিয়ন্ত্রিত ফান্ডে রাখুন।',
-            mistake: '"৩০ দিনে টাকা দ্বিগুণ" এমন অনিয়ন্ত্রিত হোয়াটসঅ্যাপ স্কিমে বিশ্বাস করা।',
-            action: 'আপনার লক্ষ্যগুলোকে স্বল্পমেয়াদী (১–২ বছর) এবং দীর্ঘমেয়াদী (৫+ বছর) ভাগে ভাগ করুন।',
-            toolName: 'যাচাইকৃত প্রকল্প দেখুন',
-            q: 'ভারতে মিউচুয়াল ফান্ড নিয়ন্ত্রণ করে কোন সংস্থা?',
-            opts: ['SEBI', 'অনিবন্ধিত এজেন্ট']
-          }
+          en: { title: '8. Investment Fundamentals', meaning: 'Putting money into regulated assets (deposits, bonds, funds, gold) to grow wealth.', why: 'Helps beat inflation and achieve medium and long-term life goals.', how: 'Diversify across instruments and verify RBI/SEBI regulation before investing.', example: 'Short-term goals in Bank FD/RD; long-term goals in diversified regulated funds.', mistake: 'Trusting unregulated WhatsApp schemes promising "double money in 30 days".', action: 'Separate your goals into Short (1–2 yr) and Long (5+ yr) horizons.', toolName: 'View Verified Schemes', q: 'Which Indian body regulates Mutual Funds?', opts: ['SEBI', 'Unregistered Agents'] },
+          mr: { title: '८. गुंतवणुकीची मूलभूत तत्त्वे', meaning: 'संपत्ती वाढवण्यासाठी नियमन केलेल्या साधनांमध्ये (ठेवी, बाँड्स, फंड, सोने) पैसे गुंतवणे.', why: 'महागाईवर मात करण्यास आणि मध्यम व दीर्घकालीन ध्येये पूर्ण करण्यास मदत होते.', how: 'गुंतवणूक विभागून करा आणि गुंतवणूक करण्यापूर्वी RBI/SEBI मान्यता तपासा.', example: 'अल्पकालीन ध्येये बँक FD/RD मध्ये; दीर्घकालीन ध्येये नियमित फंडांमध्ये ठेवा.', mistake: '"३० दिवसांत पैसे दुप्पट" अशा अनधिकृत व्हॉट्सअॅप योजनांवर विश्वास ठेवणे.', action: 'तुमची ध्येये अल्पकालीन (१–२ वर्षे) आणि दीर्घकालीन (५+ वर्षे) अशी विभागून घ्या.', toolName: 'प्रमाणित योजना पहा', q: 'भारतात म्युच्युअल फंडांचे नियमन कोणती संस्था करते?', opts: ['SEBI (सेबी)', 'अनोंदणीकृत एजंट'] },
+          hi: { title: '८. निवेश के बुनियादी सिद्धांत', meaning: 'संपत्ति बढ़ाने के लिए विनियमित साधनों (जमा, बॉन्ड, फंड, सोना) में पैसा लगाना।', why: 'महंगाई को मात देने और मध्यम व दीर्घकालिक लक्ष्यों को प्राप्त करने में मदद करता है।', how: 'निवेश को विभिन्न माध्यमों में बांटें और पहले RBI/SEBI नियमन की जांच करें।', example: 'अल्पकालिक लक्ष्य बैंक FD/RD में; दीर्घकालिक लक्ष्य विनियमित फंडों में रखें।', mistake: '"30 दिन में पैसा दोगुना" करने वाली अनधिकृत व्हाट्सएप योजनाओं पर भरोसा करना।', action: 'अपने लक्ष्यों को अल्पकालिक (1–2 वर्ष) और दीर्घकालिक (5+ वर्ष) में बांटें।', toolName: 'सत्यापित योजनाएं देखें', q: 'भारत में म्यूचुअल फंड को कौन सी संस्था नियंत्रित करती है?', opts: ['SEBI (सेबी)', 'अंजीकृत एजेंट'] },
+          gu: { title: '૮. રોકાણના મૂળભૂત સિદ્ધાંતો', meaning: 'સંપત્તિ વધારવા માટે નિયમનકારી સાધનો (થાપણો, બોન્ડ, ફંડ, સોનું) માં નાણાં રોકવા.', why: 'મોંઘવારીને હરાવવા અને મધ્યમ તથા લાંબા ગાળાના ધ્યેયો સિદ્ધ કરવામાં મદદ કરે છે.', how: 'રોકાણને વિવિધ સાધનોમાં વહેંચો અને પહેલા RBI/SEBI માન્યતા ચકાસો.', example: 'ટૂંકા ગાળાના ધ્યેય બેંક FD/RD માં; લાંબા ગાળાના ધ્યેય નિયમનકારી ફંડમાં રાખો.', mistake: '"૩૦ દિવસમાં પૈસા બમણા" જેવી અનધિકૃત વોટ્સએપ યોજનાઓ પર વિશ્વાસ કરવો.', action: 'તમારા ધ્યેયોને ટૂંકા (૧–૨ વર્ષ) અને લાંબા (૫+ વર્ષ) ગાળામાં વહેંચો.', toolName: 'માન્ય યોજનાઓ જુઓ', q: 'ભારતમાં મ્યુચ્યુઅલ ફંડનું નિયમન કઈ સંસ્થા કરે છે?', opts: ['SEBI', 'અનધિકૃત એજન્ટો'] },
+          ta: { title: '8. முதலீட்டின் அடிப்படைகள்', meaning: 'செல்வத்தைப் பெருக்க ஒழுங்குபடுத்தப்பட்ட சொத்துக்களில் (வைப்புத்தொகை, பத்திரங்கள், நிதிகள்) பணத்தை முதலீடு செய்தல்.', why: 'பணவீக்கத்தை வெல்லவும் நடுத்தர மற்றும் நீண்ட கால இலக்குகளை அடையவும் உதவுகிறது.', how: 'முதலீடுகளைப் பிரித்து, RBI/SEBI ஒழுங்குமுறையைச் சரிபார்த்த பின் முதலீடு செய்யுங்கள்.', example: 'குறுகிய கால இலக்குகளை வங்கி FD/RD-யிலும்; நீண்ட கால இலக்குகளை ஒழுங்குபடுத்தப்பட்ட நிதிகளிலும் வையுங்கள்.', mistake: '"30 நாட்களில் பணம் இரட்டிப்பு" என்ற அங்கீகரிக்கப்படாத வாட்ஸ்அப் திட்டங்களை நம்புவது.', action: 'உங்கள் இலக்குகளை குறுகிய (1–2 ஆண்டு) மற்றும் நீண்ட (5+ ஆண்டு) காலமாகப் பிரியுங்கள்.', toolName: 'சரிபார்க்கப்பட்ட திட்டங்களைக் காண்க', q: 'இந்தியாவில் மியூச்சுவல் ஃபண்டுகளை ஒழுங்குபடுத்தும் அமைப்பு எது?', opts: ['SEBI', 'பதிவு செய்யப்படாத முகவர்கள்'] },
+          bn: { title: '৮. বিনিয়োগের মৌলিক নীতিসমূহ', meaning: 'সম্পদ বৃদ্ধির জন্য নিয়ন্ত্রিত মাধ্যমে (আমানত, বন্ড, ফান্ড, সোনা) অর্থ বিনিয়োগ করা।', why: 'মুদ্রাস্ফীতিকে হারাতে এবং মধ্যম ও দীর্ঘমেয়াদী লক্ষ্য অর্জনে সাহায্য করে।', how: 'বিনিয়োগ ভাগ করে করুন এবং আগে RBI/SEBI অনুমোদন যাচাই করুন।', example: 'স্বল্পমেয়াদী লক্ষ্য ব্যাংক FD/RD-তে; দীর্ঘমেয়াদী লক্ষ্য নিয়ন্ত্রিত ফান্ডে রাখুন।', mistake: '"৩০ দিনে টাকা দ্বিগুণ" এমন অনিয়ন্ত্রিত হোয়াটসঅ্যাপ স্কিমে বিশ্বাস করা।', action: 'আপনার লক্ষ্যগুলোকে স্বল্পমেয়াদী (১–২ বছর) এবং দীর্ঘমেয়াদী (৫+ বছর) ভাগে ভাগ করুন।', toolName: 'যাচাইকৃত প্রকল্প দেখুন', q: 'ভারতে মিউচুয়াল ফান্ড নিয়ন্ত্রণ করে কোন সংস্থা?', opts: ['SEBI', 'অনিবন্ধিত এজেন্ট'] }
         }
       },
       {
         id: 9, lvl: 'Intermediate', toolLink: '#money-tools', ans: 0,
         content: {
-          en: {
-            title: '9. SIP & Mutual Fund Basics',
-            meaning: 'Investing a fixed small sum (e.g., ₹500/month) regularly into a mutual fund.',
-            why: 'Builds disciplined long-term wealth without needing large lump sums.',
-            how: 'Buys more units when prices dip and fewer when prices rise (Rupee-Cost Averaging).',
-            example: 'Starting a ₹1,000/month SIP builds long-term discipline (subject to market fluctuations).',
-            mistake: 'Expecting guaranteed fixed returns or stopping SIPs during temporary dips.',
-            action: 'Explore hypothetical SIP growth in Money Tools.',
-            toolName: 'Open SIP Simulator',
-            q: 'Are Mutual Fund SIP returns guaranteed like a Fixed Deposit?',
-            opts: ['No, they are market-linked and fluctuate', 'Yes, fixed 20% monthly']
-          },
-          mr: {
-            title: '९. SIP आणि म्युच्युअल फंड ओळख',
-            meaning: 'दरमहा ठराविक लहान रक्कम (उदा. ₹५००) नियमितपणे म्युच्युअल फंडात गुंतवणे.',
-            why: 'मोठ्या एकरकमी पैशांशिवाय शिस्तबद्ध पद्धतीने दीर्घकालीन संपत्ती तयार होते.',
-            how: 'बाजार खाली असताना जास्त युनिट्स आणि वर असताना कमी युनिट्स खरेदी केले जातात.',
-            example: 'दरमहा ₹१,००० ची SIP दीर्घकालीन शिस्त निर्माण करते (परतावा बाजारावर अवलंबून असतो).',
-            mistake: 'FD सारख्या निश्चित परताव्याची अपेक्षा करणे किंवा बाजार घसरल्यावर SIP बंद करणे.',
-            action: 'मनी टूल्समध्ये अंदाजित SIP वाढ तपासून पहा.',
-            toolName: 'SIP सिम्युलेटर उघडा',
-            q: 'म्युच्युअल फंड SIP परतावा फिक्स्ड डिपॉझिटसारखा हमीयुक्त असतो का?',
-            opts: ['नाही, तो बाजाराशी जोडलेला असतो आणि बदलू शकतो', 'होय, दरमहा २०% निश्चित']
-          },
-          hi: {
-            title: '९. SIP और म्यूचुअल फंड की समझ',
-            meaning: 'म्यूचुअल फंड में नियमित रूप से एक निश्चित छोटी राशि (जैसे ₹500/माह) निवेश करना।',
-            why: 'बड़ी एकमुश्त राशि के बिना अनुशासित दीर्घकालिक संपत्ति बनती है।',
-            how: 'कीमतें कम होने पर अधिक यूनिट और बढ़ने पर कम यूनिट खरीदी जाती हैं।',
-            example: '₹1,000/माह की SIP दीर्घकालिक अनुशासन बनाती है (बाजार जोखिमों के अधीन)।',
-            mistake: 'FD की तरह निश्चित रिटर्न की उम्मीद करना या गिरावट में SIP बंद करना।',
-            action: 'मनी टूल्स में अनुमानित SIP वृद्धि देखें।',
-            toolName: 'SIP सिम्युलेटर खोलें',
-            q: 'क्या म्यूचुअल फंड SIP रिटर्न फिक्स्ड डिपॉजिट की तरह गारंटीड होता है?',
-            opts: ['नहीं, यह बाजार से जुड़ा है और बदलता रहता है', 'हाँ, हर महीने 20% निश्चित']
-          },
-          gu: {
-            title: '૯. SIP અને મ્યુચ્યુઅલ ફંડની સમજ',
-            meaning: 'મ્યુચ્યુઅલ ફંડમાં નિયમિતપણે ચોક્કસ નાની રકમ (દા.ત. ₹૫૦૦/મહિને) રોકવી.',
-            why: 'મોટી એકસામટી રકમ વગર શિસ્તબદ્ધ રીતે લાંબા ગાળાની સંપત્તિ બને છે.',
-            how: 'બજાર નીચું હોય ત્યારે વધુ યુનિટ અને ઊંચું હોય ત્યારે ઓછા યુનિટ ખરીદાય છે.',
-            example: 'દર મહિને ₹૧,૦૦૦ ની SIP લાંબા ગાળાની શિસ્ત બનાવે છે (બજારના જોખમોને આધીન).',
-            mistake: 'FD જેવા નિશ્ચિત વળતરની અપેક્ષા રાખવી અથવા ઘટાડામાં SIP બંધ કરવી.',
-            action: 'મની ટૂલ્સમાં અંદાજિત SIP વૃદ્ધિ તપાસો.',
-            toolName: 'SIP સિમ્યુલેટર ખોલો',
-            q: 'શું મ્યુચ્યુઅલ ફંડ SIP વળતર ફિક્સ્ડ ડિપોઝિટની જેમ ગેરંટીવાળું હોય છે?',
-            opts: ['ના, તે બજાર સાથે જોડાયેલું છે અને બદલાય છે', 'હા, દર મહિને ૨૦% નિશ્ચિત']
-          },
-          ta: {
-            title: '9. SIP மற்றும் மியூச்சுவல் ஃபண்ட் அடிப்படைகள்',
-            meaning: 'மியூச்சுவல் ஃபண்டில் ஒரு சிறிய தொகையை (எ.கா. மாதம் ₹500) தொடர்ந்து முதலீடு செய்தல்.',
-            why: 'பெரிய தொகை இல்லாமலேயே ஒழுக்கமான நீண்ட கால செல்வத்தை உருவாக்குகிறது.',
-            how: 'விலை குறையும்போது அதிக யூனிட்களையும் உயரும்போது குறைவான யூனிட்களையும் வாங்கும்.',
-            example: 'மாதம் ₹1,000 SIP நீண்ட கால சேமிப்புப் பழக்கத்தை உருவாக்கும் (சந்தை அபாயங்களுக்கு உட்பட்டது).',
-            mistake: 'FD போல நிலையான வருமானத்தை எதிர்பார்ப்பது அல்லது சந்தை இறங்கும்போது SIP-ஐ நிறுத்துவது.',
-            action: 'மனி டூல்ஸில் மாதிரி SIP வளர்ச்சியை ஆராயுங்கள்.',
-            toolName: 'SIP சிமுலேட்டரைத் திறக்கவும்',
-            q: 'மியூச்சுவல் ஃபண்ட் SIP வருமானம் FD போல உத்தரவாதம் அளிக்கப்பட்டதா?',
-            opts: ['இல்லை, இது சந்தையுடன் இணைக்கப்பட்டது மற்றும் மாறுபடும்', 'ஆம், மாதம் 20% நிலையானது']
-          },
-          bn: {
-            title: '৯. SIP ও মিউচুয়াল ফান্ড পরিচিতি',
-            meaning: 'মিউচুয়াল ফান্ডে নিয়মিত একটি নির্দিষ্ট ছোট অঙ্ক (যেমন মাসে ₹৫০০) বিনিয়োগ করা।',
-            why: 'বড় এককালীন টাকা ছাড়াই সুশৃঙ্খলভাবে দীর্ঘমেয়াদী সম্পদ তৈরি হয়।',
-            how: 'দাম কম থাকলে বেশি ইউনিট এবং বেশি থাকলে কম ইউনিট কেনা হয়।',
-            example: 'মাসে ₹১,০০০ SIP দীর্ঘমেয়াদী শৃঙ্খলা গড়ে তোলে (বাজার ঝুঁকির অধীন)।',
-            mistake: 'FD-র মতো নিশ্চিত রিটার্নের আশা করা বা বাজার কমলে SIP বন্ধ করা।',
-            action: 'মানি টুলসে সম্ভাব্য SIP বৃদ্ধি দেখুন।',
-            toolName: 'SIP সিমুলেটর খুলুন',
-            q: 'মিউচুয়াল ফান্ড SIP রিটার্ন কি ফিক্সড ডিপোজিটের মতো নিশ্চিত?',
-            opts: ['না, এটি বাজারের সাথে যুক্ত এবং পরিবর্তিত হয়', 'হ্যাঁ, প্রতি মাসে ২০% নিশ্চিত']
-          }
+          en: { title: '9. SIP & Mutual Fund Basics', meaning: 'Investing a fixed small sum (e.g., ₹500/month) regularly into a mutual fund.', why: 'Builds disciplined long-term wealth without needing large lump sums.', how: 'Buys more units when prices dip and fewer when prices rise (Rupee-Cost Averaging).', example: 'Starting a ₹1,000/month SIP builds long-term discipline (subject to market fluctuations).', mistake: 'Expecting guaranteed fixed returns or stopping SIPs during temporary dips.', action: 'Explore hypothetical SIP growth in Money Tools.', toolName: 'Open SIP Simulator', q: 'Are Mutual Fund SIP returns guaranteed like a Fixed Deposit?', opts: ['No, they are market-linked and fluctuate', 'Yes, fixed 20% monthly'] },
+          mr: { title: '९. SIP आणि म्युच्युअल फंड ओळख', meaning: 'दरमहा ठराविक लहान रक्कम (उदा. ₹५००) नियमितपणे म्युच्युअल फंडात गुंतवणे.', why: 'मोठ्या एकरकमी पैशांशिवाय शिस्तबद्ध पद्धतीने दीर्घकालीन संपत्ती तयार होते.', how: 'बाजार खाली असताना जास्त युनिट्स आणि वर असताना कमी युनिट्स खरेदी केले जातात.', example: 'दरमहा ₹१,००० ची SIP दीर्घकालीन शिस्त निर्माण करते (परतावा बाजारावर अवलंबून असतो).', mistake: 'FD सारख्या निश्चित परताव्याची अपेक्षा करणे किंवा बाजार घसरल्यावर SIP बंद करणे.', action: 'मनी टूल्समध्ये अंदाजित SIP वाढ तपासून पहा.', toolName: 'SIP सिम्युलेटर उघडा', q: 'म्युच्युअल फंड SIP परतावा फिक्स्ड डिपॉझिटसारखा हमीयुक्त असतो का?', opts: ['नाही, तो बाजाराशी जोडलेला असतो आणि बदलू शकतो', 'होय, दरमहा २०% निश्चित'] },
+          hi: { title: '९. SIP और म्यूचुअल फंड की समझ', meaning: 'म्यूचुअल फंड में नियमित रूप से एक निश्चित छोटी राशि (जैसे ₹500/माह) निवेश करना।', why: 'बड़ी एकमुश्त राशि के बिना अनुशासित दीर्घकालिक संपत्ति बनती है।', how: 'कीमतें कम होने पर अधिक यूनिट और बढ़ने पर कम यूनिट खरीदी जाती हैं।', example: '₹1,000/माह की SIP दीर्घकालिक अनुशासन बनाती है (बाजार जोखिमों के अधीन)।', mistake: 'FD की तरह निश्चित रिटर्न की उम्मीद करना या गिरावट में SIP बंद करना।', action: 'मनी टूल्स में अनुमानित SIP वृद्धि देखें।', toolName: 'SIP सिम्युलेटर खोलें', q: 'क्या म्यूचुअल फंड SIP रिटर्न फिक्स्ड डिपॉजिट की तरह गारंटीड होता है?', opts: ['नहीं, यह बाजार से जुड़ा है और बदलता रहता है', 'हाँ, हर महीने 20% निश्चित'] },
+          gu: { title: '૯. SIP અને મ્યુચ્યુઅલ ફંડની સમજ', meaning: 'મ્યુચ્યુઅલ ફંડમાં નિયમિતપણે ચોક્કસ નાની રકમ (દા.ત. ₹૫૦૦/મહિને) રોકવી.', why: 'મોટી એકસામટી રકમ વગર શિસ્તબદ્ધ રીતે લાંબા ગાળાની સંપત્તિ બને છે.', how: 'બજાર નીચું હોય ત્યારે વધુ યુનિટ અને ઊંચું હોય ત્યારે ઓછા યુનિટ ખરીદાય છે.', example: 'દર મહિને ₹૧,૦૦૦ ની SIP લાંબા ગાળાની શિસ્ત બનાવે છે (બજારના જોખમોને આધીન).', mistake: 'FD જેવા નિશ્ચિત વળતરની અપેક્ષા રાખવી અથવા ઘટાડામાં SIP બંધ કરવી.', action: 'મની ટૂલ્સમાં અંદાજિત SIP વૃદ્ધિ તપાસો.', toolName: 'SIP સિમ્યુલેટર ખોલો', q: 'શું મ્યુચ્યુઅલ ફંડ SIP વળતર ફિક્સ્ડ ડિપોઝિટની જેમ ગેરંટીવાળું હોય છે?', opts: ['ના, તે બજાર સાથે જોડાયેલું છે અને બદલાય છે', 'હા, દર મહિને ૨૦% નિશ્ચિત'] },
+          ta: { title: '9. SIP மற்றும் மியூச்சுவல் ஃபண்ட் அடிப்படைகள்', meaning: 'மியூச்சுவல் ஃபண்டில் ஒரு சிறிய தொகையை (எ.கா. மாதம் ₹500) தொடர்ந்து முதலீடு செய்தல்.', why: 'பெரிய தொகை இல்லாமலேயே ஒழுக்கமான நீண்ட கால செல்வத்தை உருவாக்குகிறது.', how: 'விலை குறையும்போது அதிக யூனிட்களையும் உயரும்போது குறைவான யூனிட்களையும் வாங்கும்.', example: 'மாதம் ₹1,000 SIP நீண்ட கால சேமிப்புப் பழக்கத்தை உருவாக்கும் (சந்தை அபாயங்களுக்கு உட்பட்டது).', mistake: 'FD போல நிலையான வருமானத்தை எதிர்பார்ப்பது அல்லது சந்தை இறங்கும்போது SIP-ஐ நிறுத்துவது.', action: 'மனி டூல்ஸில் மாதிரி SIP வளர்ச்சியை ஆராயுங்கள்.', toolName: 'SIP சிமுலேட்டரைத் திறக்கவும்', q: 'மியூச்சுவல் ஃபண்ட் SIP வருமானம் FD போல உத்தரவாதம் அளிக்கப்பட்டதா?', opts: ['இல்லை, இது சந்தையுடன் இணைக்கப்பட்டது மற்றும் மாறுபடும்', 'ஆம், மாதம் 20% நிலையானது'] },
+          bn: { title: '৯. SIP ও মিউচুয়াল ফান্ড পরিচিতি', meaning: 'মিউচুয়াল ফান্ডে নিয়মিত একটি নির্দিষ্ট ছোট অঙ্ক (যেমন মাসে ₹৫০০) বিনিয়োগ করা।', why: 'বড় এককালীন টাকা ছাড়াই সুশৃঙ্খলভাবে দীর্ঘমেয়াদী সম্পদ তৈরি হয়।', how: 'দাম কম থাকলে বেশি ইউনিট এবং বেশি থাকলে কম ইউনিট কেনা হয়।', example: 'মাসে ₹১,০০০ SIP দীর্ঘমেয়াদী শৃঙ্খলা গড়ে তোলে (বাজার ঝুঁকির অধীন)।', mistake: 'FD-র মতো নিশ্চিত রিটার্নের আশা করা বা বাজার কমলে SIP বন্ধ করা।', action: 'মানি টুলসে সম্ভাব্য SIP বৃদ্ধি দেখুন।', toolName: 'SIP সিমুলেটর খুলুন', q: 'মিউচুয়াল ফান্ড SIP রিটার্ন কি ফিক্সড ডিপোজিটের মতো নিশ্চিত?', opts: ['না, এটি বাজারের সাথে যুক্ত এবং পরিবর্তিত হয়', 'হ্যাঁ, প্রতি মাসে ২০% নিশ্চিত'] }
         }
       },
       {
         id: 10, lvl: 'Intermediate', toolLink: '#financial-health', ans: 0,
         content: {
-          en: {
-            title: '10. Loans & Debt Management',
-            meaning: 'Borrowing responsibly for productive needs and avoiding high-interest debt traps.',
-            why: 'High-interest loans (36%+ p.a.) drain monthly household income.',
-            how: 'Keep total monthly EMIs under 30% of income and borrow only from registered institutions.',
-            example: 'Paying off high-interest debt first saves thousands in interest.',
-            mistake: 'Downloading unverified instant loan apps.',
-            action: 'Check your EMI-to-Income ratio in Financial Health.',
-            toolName: 'Check Debt Ratio',
-            q: 'Which debt should you repay first?',
-            opts: ['Highest interest rate debt', 'Lowest interest rate debt']
-          },
-          mr: {
-            title: '१०. कर्ज आणि परतफेड व्यवस्थापन',
-            meaning: 'उत्पादक गरजांसाठी जबाबदारीने कर्ज घेणे आणि जास्त व्याजाच्या जाळ्यात अडकणे टाळणे.',
-            why: 'जास्त व्याजाची कर्जे (३६%+ वार्षिक) कुटुंबाचे मासिक उत्पन्न संपवतात.',
-            how: 'एकूण मासिक हप्ते (EMI) उत्पन्नाच्या ३०% पेक्षा कमी ठेवा आणि नोंदणीकृत बँकेकडूनच कर्ज घ्या.',
-            example: 'सर्वाधिक व्याजाचे कर्ज आधी फेडल्याने हजारो रुपये व्याज वाचते.',
-            mistake: 'अविश्वसनीय इन्स्टंट लोन अ‍ॅप्स डाउनलोड करणे.',
-            action: 'आर्थिक आरोग्य केंद्रात तुमचे कर्ज-उत्पन्न प्रमाण तपासा.',
-            toolName: 'कर्ज प्रमाण तपासा',
-            q: 'कोणते कर्ज सर्वात आधी फेडले पाहिजे?',
-            opts: ['सर्वाधिक व्याजदर असलेले कर्ज', 'सर्वात कमी व्याजदर असलेले कर्ज']
-          },
-          hi: {
-            title: '१०. ऋण और कर्ज प्रबंधन',
-            meaning: 'उत्पादक जरूरतों के लिए जिम्मेदारी से उधार लेना और ऊंचे ब्याज के जाल से बचना।',
-            why: 'ऊंचे ब्याज वाले कर्ज (36%+ वार्षिक) मासिक घरेलू आय को खत्म कर देते हैं।',
-            how: 'कुल मासिक EMI आय के 30% से कम रखें और केवल पंजीकृत संस्थानों से उधार लें।',
-            example: 'सबसे अधिक ब्याज वाला कर्ज पहले चुकाने से हजारों रुपये बचते हैं।',
-            mistake: 'असत्यापित इंस्टेंट लोन ऐप डाउनलोड करना।',
-            action: 'वित्तीय स्वास्थ्य केंद्र में अपना EMI अनुपात जांचें।',
-            toolName: 'कर्ज अनुपात जांचें',
-            q: 'आपको कौन सा कर्ज सबसे पहले चुकाना चाहिए?',
-            opts: ['सबसे अधिक ब्याज दर वाला कर्ज', 'सबसे कम ब्याज दर वाला कर्ज']
-          },
-          gu: {
-            title: '૧૦. લોન અને દેવું વ્યવસ્થાપન',
-            meaning: 'ઉત્પાદક જરૂરિયાતો માટે જવાબદારીપૂર્વક લોન લેવી અને ઊંચા વ્યાજની જાળથી બચવું.',
-            why: 'ઊંચા વ્યાજની લોન (૩૬%+ વાર્ષિક) માસિક ઘરેલું આવક ઘટાડે છે.',
-            how: 'કુલ માસિક EMI આવકના ૩૦% થી ઓછી રાખો અને માત્ર માન્ય બેંકમાંથી જ લોન લો.',
-            example: 'સૌથી વધુ વ્યાજવાળી લોન પહેલા ભરવાથી હજારો રૂપિયા વ્યાજ બચે છે.',
-            mistake: 'અનધિકૃત ઇન્સ્ટન્ટ લોન એપ્સ ડાઉનલોડ કરવી.',
-            action: 'આર્થિક સ્વાસ્થ્ય કેન્દ્રમાં તમારું EMI પ્રમાણ તપાસો.',
-            toolName: 'દેવાનું પ્રમાણ તપાસો',
-            q: 'કયું દેવું સૌથી પહેલા ચૂકવવું જોઈએ?',
-            opts: ['સૌથી વધુ વ્યાજ દર ધરાવતું દેવું', 'સૌથી ઓછા વ્યાજ દર ધરાવતું દેવું']
-          },
-          ta: {
-            title: '10. கடன்கள் மற்றும் கடன் மேலாண்மை',
-            meaning: 'பயனுள்ள தேவைகளுக்குப் பொறுப்புடன் கடன் வாங்குவதும் அதிக வட்டிச் சிக்கல்களைத் தவிர்ப்பதும்.',
-            why: 'அதிக வட்டிக் கடன்கள் (ஆண்டுக்கு 36%+) மாதாந்திர குடும்ப வருமானத்தைக் குறைக்கும்.',
-            how: 'மொத்த மாதாந்திர EMI வருமானத்தில் 30%-க்குக் கீழ் வைத்திருங்கள்; பதிவு செய்யப்பட்ட வங்கிகளில் மட்டும் கடன் வாங்குங்கள்.',
-            example: 'அதிக வட்டிக் கடனை முதலில் அடைப்பதன் மூலம் ஆயிரக்கணக்கான ரூபாய் வட்டியைச் சேமிக்கலாம்.',
-            mistake: 'அங்கீகரிக்கப்படாத உடனடி கடன் செயலிகளைப் பதிவிறக்குவது.',
-            action: 'நிதி ஆரோக்கிய மையத்தில் உங்கள் கடன் விகிதத்தைச் சரிபார்க்கவும்.',
-            toolName: 'கடன் விகிதத்தைச் சரிபார்க்கவும்',
-            q: 'எந்தக் கடனை முதலில் திருப்பிச் செலுத்த வேண்டும்?',
-            opts: ['அதிக வட்டி விகிதம் கொண்ட கடன்', 'குறைந்த வட்டி விகிதம் கொண்ட கடன்']
-          },
-          bn: {
-            title: '১০. ঋণ ও দেনা ব্যবস্থাপনা',
-            meaning: 'উৎপাদনশীল প্রয়োজনে দায়িত্বশীলভাবে ঋণ নেওয়া এবং উচ্চ সুদের ফাঁদ এড়িয়ে চলা।',
-            why: 'উচ্চ সুদের ঋণ (বার্ষিক ৩৬%+) মাসিক পারিবারিক আয় শেষ করে দেয়।',
-            how: 'মোট মাসিক EMI আয়ের ৩০%-এর নিচে রাখুন এবং শুধুমাত্র নিবন্ধিত প্রতিষ্ঠান থেকে ঋণ নিন।',
-            example: 'সর্বোচ্চ সুদের ঋণ আগে পরিশোধ করলে হাজার হাজার টাকা সুদ বাঁচে।',
-            mistake: 'অযাচাইকৃত ইনস্ট্যান্ট লোন অ্যাপ ডাউনলোড করা।',
-            action: 'আর্থিক স্বাস্থ্য কেন্দ্রে আপনার ঋণের অনুপাত যাচাই করুন।',
-            toolName: 'ঋণের অনুপাত দেখুন',
-            q: 'কোন ঋণটি সবার আগে পরিশোধ করা উচিত?',
-            opts: ['সর্বোচ্চ সুদের হারের ঋণ', 'সর্বনিম্ন সুদের হারের ঋণ']
-          }
+          en: { title: '10. Loans & Debt Management', meaning: 'Borrowing responsibly for productive needs and avoiding high-interest debt traps.', why: 'High-interest loans (36%+ p.a.) drain monthly household income.', how: 'Keep total monthly EMIs under 30% of income and borrow only from registered institutions.', example: 'Paying off high-interest debt first saves thousands in interest.', mistake: 'Downloading unverified instant loan apps.', action: 'Check your EMI-to-Income ratio in Financial Health.', toolName: 'Check Debt Ratio', q: 'Which debt should you repay first?', opts: ['Highest interest rate debt', 'Lowest interest rate debt'] },
+          mr: { title: '१०. कर्ज आणि परतफेड व्यवस्थापन', meaning: 'उत्पादक गरजांसाठी जबाबदारीने कर्ज घेणे आणि जास्त व्याजाच्या जाळ्यात अडकणे टाळणे.', why: 'जास्त व्याजाची कर्जे (३६%+ वार्षिक) कुटुंबाचे मासिक उत्पन्न संपवतात.', how: 'एकूण मासिक हप्ते (EMI) उत्पन्नाच्या ३०% पेक्षा कमी ठेवा आणि नोंदणीकृत बँकेकडूनच कर्ज घ्या.', example: 'सर्वाधिक व्याजाचे कर्ज आधी फेडल्याने हजारो रुपये व्याज वाचते.', mistake: 'अविश्वसनीय इन्स्टंट लोन अ‍ॅप्स डाउनलोड करणे.', action: 'आर्थिक आरोग्य केंद्रात तुमचे कर्ज-उत्पन्न प्रमाण तपासा.', toolName: 'कर्ज प्रमाण तपासा', q: 'कोणते कर्ज सर्वात आधी फेडले पाहिजे?', opts: ['सर्वाधिक व्याजदर असलेले कर्ज', 'सर्वात कमी व्याजदर असलेले कर्ज'] },
+          hi: { title: '१०. ऋण और कर्ज प्रबंधन', meaning: 'उत्पादक जरूरतों के लिए जिम्मेदारी से उधार लेना और ऊंचे ब्याज के जाल से बचना।', why: 'ऊंचे ब्याज वाले कर्ज (36%+ वार्षिक) मासिक घरेलू आय को खत्म कर देते हैं।', how: 'कुल मासिक EMI आय के 30% से कम रखें और केवल पंजीकृत संस्थानों से उधार लें।', example: 'सबसे अधिक ब्याज वाला कर्ज पहले चुकाने से हजारों रुपये बचते हैं।', mistake: 'असत्यापित इंस्टेंट लोन ऐप डाउनलोड करना।', action: 'वित्तीय स्वास्थ्य केंद्र में अपना EMI अनुपात जांचें।', toolName: 'कर्ज अनुपात जांचें', q: 'आपको कौन सा कर्ज सबसे पहले चुकाना चाहिए?', opts: ['सबसे अधिक ब्याज दर वाला कर्ज', 'सबसे कम ब्याज दर वाला कर्ज'] },
+          gu: { title: '૧૦. લોન અને દેવું વ્યવસ્થાપન', meaning: 'ઉત્પાદક જરૂરિયાતો માટે જવાબદારીપૂર્વક લોન લેવી અને ઊંચા વ્યાજની જાળથી બચવું.', why: 'ઊંચા વ્યાજની લોન (૩૬%+ વાર્ષિક) માસિક ઘરેલું આવક ઘટાડે છે.', how: 'કુલ માસિક EMI આવકના ૩૦% થી ઓછી રાખો અને માત્ર માન્ય બેંકમાંથી જ લોન લો.', example: 'સૌથી વધુ વ્યાજવાળી લોન પહેલા ભરવાથી હજારો રૂપિયા વ્યાજ બચે છે.', mistake: 'અનધિકૃત ઇન્સ્ટન્ટ લોન એપ્સ ડાઉનલોડ કરવી.', action: 'આર્થિક સ્વાસ્થ્ય કેન્દ્રમાં તમારું EMI પ્રમાણ તપાસો.', toolName: 'દેવાનું પ્રમાણ તપાસો', q: 'કયું દેવું સૌથી પહેલા ચૂકવવું જોઈએ?', opts: ['સૌથી વધુ વ્યાજ દર ધરાવતું દેવું', 'સૌથી ઓછા વ્યાજ દર ધરાવતું દેવું'] },
+          ta: { title: '10. கடன்கள் மற்றும் கடன் மேலாண்மை', meaning: 'பயனுள்ள தேவைகளுக்குப் பொறுப்புடன் கடன் வாங்குவதும் அதிக வட்டிச் சிக்கல்களைத் தவிர்ப்பதும்.', why: 'அதிக வட்டிக் கடன்கள் (ஆண்டுக்கு 36%+) மாதாந்திர குடும்ப வருமானத்தைக் குறைக்கும்.', how: 'மொத்த மாதாந்திர EMI வருமானத்தில் 30%-க்குக் கீழ் வைத்திருங்கள்; பதிவு செய்யப்பட்ட வங்கிகளில் மட்டும் கடன் வாங்குங்கள்.', example: 'அதிக வட்டிக் கடனை முதலில் அடைப்பதன் மூலம் ஆயிரக்கணக்கான ரூபாய் வட்டியைச் சேமிக்கலாம்.', mistake: 'அங்கீகரிக்கப்படாத உடனடி கடன் செயலிகளைப் பதிவிறக்குவது.', action: 'நிதி ஆரோக்கிய மையத்தில் உங்கள் கடன் விகிதத்தைச் சரிபார்க்கவும்.', toolName: 'கடன் விகிதத்தைச் சரிபார்க்கவும்', q: 'எந்தக் கடனை முதலில் திருப்பிச் செலுத்த வேண்டும்?', opts: ['அதிக வட்டி விகிதம் கொண்ட கடன்', 'குறைந்த வட்டி விகிதம் கொண்ட கடன்'] },
+          bn: { title: '১০. ঋণ ও দেনা ব্যবস্থাপনা', meaning: 'উৎপাদনশীল প্রয়োজনে দায়িত্বশীলভাবে ঋণ নেওয়া এবং উচ্চ সুদের ফাঁদ এড়িয়ে চলা।', why: 'উচ্চ সুদের ঋণ (বার্ষিক ৩৬%+) মাসিক পারিবারিক আয় শেষ করে দেয়।', how: 'মোট মাসিক EMI আয়ের ৩০%-এর নিচে রাখুন এবং শুধুমাত্র নিবন্ধিত প্রতিষ্ঠান থেকে ঋণ নিন।', example: 'সর্বোচ্চ সুদের ঋণ আগে পরিশোধ করলে হাজার হাজার টাকা সুদ বাঁচে।', mistake: 'অযাচাইকৃত ইনস্ট্যান্ট লোন অ্যাপ ডাউনলোড করা।', action: 'আর্থিক স্বাস্থ্য কেন্দ্রে আপনার ঋণের অনুপাত যাচাই করুন।', toolName: 'ঋণের অনুপাত দেখুন', q: 'কোন ঋণটি সবার আগে পরিশোধ করা উচিত?', opts: ['সর্বোচ্চ সুদের হারের ঋণ', 'সর্বনিম্ন সুদের হারের ঋণ'] }
         }
       },
       {
         id: 11, lvl: 'Intermediate', toolLink: '#schemes', ans: 0,
         content: {
-          en: {
-            title: '11. Insurance Awareness',
-            meaning: 'Health and Life insurance protect family savings from sudden medical or life shocks.',
-            why: 'One hospitalization can wipe out years of savings without health cover.',
-            how: 'Combine Health Insurance with affordable govt cover like PMSBY (₹20/yr) & PMJJBY (₹436/yr).',
-            example: 'Enrolling in PMSBY & PMJJBY at your bank branch for under ₹500/year.',
-            mistake: 'Mixing insurance with low-return investment policies.',
-            action: 'Verify health and accident coverage for your family.',
-            toolName: 'Explore Govt Schemes',
-            q: 'What is the main role of Health Insurance?',
-            opts: ['Protect savings from hospitalization bills', 'Earn monthly interest']
-          },
-          mr: {
-            title: '११. विमा जागरूकता (Insurance)',
-            meaning: 'आरोग्य आणि जीवन विमा कुटुंबाच्या बचतीचे अचानक येणाऱ्या वैद्यकीय संकटापासून रक्षण करतो.',
-            why: 'आरोग्य विमा नसल्यास हॉस्पिटलचे एकच मोठे बिल अनेक वर्षांची बचत संपवू शकते.',
-            how: 'आरोग्य विम्यासोबत PMSBY (₹२०/वर्ष) आणि PMJJBY (₹४३६/वर्ष) या सरकारी योजना जोडा.',
-            example: 'बँक शाखेत जाऊन ₹५०० पेक्षा कमी वार्षिक खर्चात PMSBY आणि PMJJBY विमा उतरवणे.',
-            mistake: 'विमा आणि कमी परतावा देणाऱ्या गुंतवणूक पॉलिसी एकत्र करणे.',
-            action: 'तुमच्या कुटुंबासाठी आरोग्य आणि अपघात विमा संरक्षणाची खात्री करा.',
-            toolName: 'सरकारी योजना पहा',
-            q: 'आरोग्य विम्याची मुख्य भूमिका काय आहे?',
-            opts: ['हॉस्पिटलच्या बिलांपासून बचतीचे रक्षण करणे', 'दरमहा व्याज मिळवणे']
-          },
-          hi: {
-            title: '११. बीमा जागरूकता (Insurance)',
-            meaning: 'स्वास्थ्य और जीवन बीमा परिवार की बचत को अचानक चिकित्सा संकटों से बचाते हैं।',
-            why: 'स्वास्थ्य कवर के बिना अस्पताल का एक बिल वर्षों की बचत खत्म कर सकता है।',
-            how: 'स्वास्थ्य बीमा के साथ PMSBY (₹20/वर्ष) और PMJJBY (₹436/वर्ष) जैसी सरकारी योजनाएं लें।',
-            example: 'बैंक शाखा में ₹500/वर्ष से कम में PMSBY और PMJJBY में नामांकन करना।',
-            mistake: 'बीमा को कम रिटर्न वाली निवेश पॉलिसियों के साथ मिलाना।',
-            action: 'अपने परिवार के स्वास्थ्य और दुर्घटना कवरेज की जांच करें।',
-            toolName: 'सरकारी योजनाएं देखें',
-            q: 'स्वास्थ्य बीमा की मुख्य भूमिका क्या है?',
-            opts: ['अस्पताल के बिलों से बचत की रक्षा करना', 'मासिक ब्याज कमाना']
-          },
-          gu: {
-            title: '૧૧. વીમા જાગૃતિ (Insurance)',
-            meaning: 'આરોગ્ય અને જીવન વીમો પરિવારની બચતને અચાનક આવતા તબીબી ખર્ચથી બચાવે છે.',
-            why: 'આરોગ્ય વીમા વિના હોસ્પિટલનું એક બિલ વર્ષોની બચત ખતમ કરી શકે છે.',
-            how: 'આરોગ્ય વીમા સાથે PMSBY (₹૨૦/વર્ષ) અને PMJJBY (₹૪૩૬/વર્ષ) જેવી સરકારી યોજનાઓ લો.',
-            example: 'બેંક શાખામાં ₹૫૦૦/વર્ષથી ઓછા ખર્ચમાં PMSBY અને PMJJBY વીમો લેવો.',
-            mistake: 'વીમાને ઓછું વળતર આપતી રોકાણ પોલિસી સાથે ભેળવવી.',
-            action: 'તમારા પરિવાર માટે આરોગ્ય અને અકસ્માત વીમા કવચની ચકાસણી કરો.',
-            toolName: 'સરકારી યોજનાઓ જુઓ',
-            q: 'આરોગ્ય વીમાની મુખ્ય ભૂમિકા શું છે?',
-            opts: ['હોસ્પિટલના બિલથી બચતનું રક્ષણ કરવું', 'માસિક વ્યાજ કમાવવું']
-          },
-          ta: {
-            title: '11. காப்பீட்டு விழிப்புணர்வு (Insurance)',
-            meaning: 'மருத்துவ மற்றும் ஆயுள் காப்பீடு குடும்பச் சேமிப்பை திடீர் மருத்துவச் செலவுகளிலிருந்து பாதுகாக்கிறது.',
-            why: 'மருத்துவக் காப்பீடு இல்லாவிட்டால் ஒரு மருத்துவமனை செலவு பல ஆண்டு சேமிப்பை அழித்துவிடும்.',
-            how: 'மருத்துவக் காப்பீட்டுடன் PMSBY (₹20/ஆண்டு) & PMJJBY (₹436/ஆண்டு) அரசு திட்டங்களை இணையுங்கள்.',
-            example: 'வங்கிக் கிளையில் ஆண்டுக்கு ₹500-க்குள் PMSBY & PMJJBY காப்பீட்டில் இணைவது.',
-            mistake: 'காப்பீட்டை குறைந்த வருமான முதலீட்டுத் திட்டங்களுடன் கலப்பது.',
-            action: 'உங்கள் குடும்பத்திற்கான மருத்துவ மற்றும் விபத்துக் காப்பீட்டை உறுதி செய்யுங்கள்.',
-            toolName: 'அரசு திட்டங்களைக் காண்க',
-            q: 'மருத்துவக் காப்பீட்டின் முக்கிய பங்கு என்ன?',
-            opts: ['மருத்துவமனை பில்களிலிருந்து சேமிப்பைப் பாதுகாப்பது', 'மாதாந்திர வட்டி ஈட்டுவது']
-          },
-          bn: {
-            title: '১১. বীমা সচেতনতা (Insurance)',
-            meaning: 'স্বাস্থ্য ও জীবন বীমা পরিবারের সঞ্চয়কে হঠাৎ আসা চিকিৎসার ধাক্কা থেকে রক্ষা করে।',
-            why: 'স্বাস্থ্য বীমা না থাকলে হাসপাতালের একটি বিলই বছরের পর বছর জমানো সঞ্চয় শেষ করে দিতে পারে।',
-            how: 'স্বাস্থ্য বীমার সাথে PMSBY (₹২০/বছর) এবং PMJJBY (₹৪৩৬/বছর) সরকারি প্রকল্প যুক্ত করুন।',
-            example: 'ব্যাংক শাখায় বছরে ₹৫০০-এর কমে PMSBY ও PMJJBY বীমায় নাম নথিভুক্ত করা।',
-            mistake: 'বীমাকে কম রিটার্ন দেওয়া বিনিয়োগ পলিসির সাথে মিশিয়ে ফেলা।',
-            action: 'আপনার পরিবারের স্বাস্থ্য ও দুর্ঘটনা বীমা কভারেজ যাচাই করুন।',
-            toolName: 'সরকারি প্রকল্প দেখুন',
-            q: 'স্বাস্থ্য বীমার প্রধান ভূমিকা কী?',
-            opts: ['হাসপাতালের বিল থেকে সঞ্চয় রক্ষা করা', 'মাসিক সুদ আয় করা']
-          }
+          en: { title: '11. Insurance Awareness', meaning: 'Health and Life insurance protect family savings from sudden medical or life shocks.', why: 'One hospitalization can wipe out years of savings without health cover.', how: 'Combine Health Insurance with affordable govt cover like PMSBY (₹20/yr) & PMJJBY (₹436/yr).', example: 'Enrolling in PMSBY & PMJJBY at your bank branch for under ₹500/year.', mistake: 'Mixing insurance with low-return investment policies.', action: 'Verify health and accident coverage for your family.', toolName: 'Explore Govt Schemes', q: 'What is the main role of Health Insurance?', opts: ['Protect savings from hospitalization bills', 'Earn monthly interest'] },
+          mr: { title: '११. विमा जागरूकता (Insurance)', meaning: 'आरोग्य आणि जीवन विमा कुटुंबाच्या बचतीचे अचानक येणाऱ्या वैद्यकीय संकटापासून रक्षण करतो.', why: 'आरोग्य विमा नसल्यास हॉस्पिटलचे एकच मोठे बिल अनेक वर्षांची बचत संपवू शकते.', how: 'आरोग्य विम्यासोबत PMSBY (₹२०/वर्ष) आणि PMJJBY (₹४३६/वर्ष) या सरकारी योजना जोडा.', example: 'बँक शाखेत जाऊन ₹५०० पेक्षा कमी वार्षिक खर्चात PMSBY आणि PMJJBY विमा उतरवणे.', mistake: 'विमा आणि कमी परतावा देणाऱ्या गुंतवणूक पॉलिसी एकत्र करणे.', action: 'तुमच्या कुटुंबासाठी आरोग्य आणि अपघात विमा संरक्षणाची खात्री करा.', toolName: 'सरकारी योजना पहा', q: 'आरोग्य विम्याची मुख्य भूमिका काय आहे?', opts: ['हॉस्पिटलच्या बिलांपासून बचतीचे रक्षण करणे', 'दरमहा व्याज मिळवणे'] },
+          hi: { title: '११. बीमा जागरूकता (Insurance)', meaning: 'स्वास्थ्य और जीवन बीमा परिवार की बचत को अचानक चिकित्सा संकटों से बचाते हैं।', why: 'स्वास्थ्य कवर के बिना अस्पताल का एक बिल वर्षों की बचत खत्म कर सकता है।', how: 'स्वास्थ्य बीमा के साथ PMSBY (₹20/वर्ष) और PMJJBY (₹436/वर्ष) जैसी सरकारी योजनाएं लें।', example: 'बैंक शाखा में ₹500/वर्ष से कम में PMSBY और PMJJBY में नामांकन करना।', mistake: 'बीमा को कम रिटर्न वाली निवेश पॉलिसियों के साथ मिलाना।', action: 'अपने परिवार के स्वास्थ्य और दुर्घटना कवरेज की जांच करें।', toolName: 'सरकारी योजनाएं देखें', q: 'स्वास्थ्य बीमा की मुख्य भूमिका क्या है?', opts: ['अस्पताल के बिलों से बचत की रक्षा करना', 'मासिक ब्याज कमाना'] },
+          gu: { title: '૧૧. વીમા જાગૃતિ (Insurance)', meaning: 'આરોગ્ય અને જીવન વીમો પરિવારની બચતને અચાનક આવતા તબીબી ખર્ચથી બચાવે છે.', why: 'આરોગ્ય વીમા વિના હોસ્પિટલનું એક બિલ વર્ષોની બચત ખતમ કરી શકે છે.', how: 'આરોગ્ય વીમા સાથે PMSBY (₹૨૦/વર્ષ) અને PMJJBY (₹૪૩૬/વર્ષ) જેવી સરકારી યોજનાઓ લો.', example: 'બેંક શાખામાં ₹૫૦૦/વર્ષથી ઓછા ખર્ચમાં PMSBY અને PMJJBY વીમો લેવો.', mistake: 'વીમાને ઓછું વળતર આપતી રોકાણ પોલિસી સાથે ભેળવવી.', action: 'તમારા પરિવાર માટે આરોગ્ય અને અકસ્માત વીમા કવચની ચકાસણી કરો.', toolName: 'સરકારી યોજનાઓ જુઓ', q: 'આરોગ્ય વીમાની મુખ્ય ભૂમિકા શું છે?', opts: ['હોસ્પિટલના બિલથી બચતનું રક્ષણ કરવું', 'માસિક વ્યાજ કમાવવું'] },
+          ta: { title: '11. காப்பீட்டு விழிப்புணர்வு (Insurance)', meaning: 'மருத்துவ மற்றும் ஆயுள் காப்பீடு குடும்பச் சேமிப்பை திடீர் மருத்துவச் செலவுகளிலிருந்து பாதுகாக்கிறது.', why: 'மருத்துவக் காப்பீடு இல்லாவிட்டால் ஒரு மருத்துவமனை செலவு பல ஆண்டு சேமிப்பை அழித்துவிடும்.', how: 'மருத்துவக் காப்பீட்டுடன் PMSBY (₹20/ஆண்டு) & PMJJBY (₹436/ஆண்டு) அரசு திட்டங்களை இணையுங்கள்.', example: 'வங்கிக் கிளையில் ஆண்டுக்கு ₹500-க்குள் PMSBY & PMJJBY காப்பீட்டில் இணைவது.', mistake: 'காப்பீட்டை குறைந்த வருமான முதலீட்டுத் திட்டங்களுடன் கலப்பது.', action: 'உங்கள் குடும்பத்திற்கான மருத்துவ மற்றும் விபத்துக் காப்பீட்டை உறுதி செய்யுங்கள்.', toolName: 'அரசு திட்டங்களைக் காண்க', q: 'மருத்துவக் காப்பீட்டின் முக்கிய பங்கு என்ன?', opts: ['மருத்துவமனை பில்களிலிருந்து சேமிப்பைப் பாதுகாப்பது', 'மாதாந்திர வட்டி ஈட்டுவது'] },
+          bn: { title: '১১. বীমা সচেতনতা (Insurance)', meaning: 'স্বাস্থ্য ও জীবন বীমা পরিবারের সঞ্চয়কে হঠাৎ আসা চিকিৎসার ধাক্কা থেকে রক্ষা করে।', why: 'স্বাস্থ্য বীমা না থাকলে হাসপাতালের একটি বিলই বছরের পর বছর জমানো সঞ্চয় শেষ করে দিতে পারে।', how: 'স্বাস্থ্য বীমার সাথে PMSBY (₹২০/বছর) এবং PMJJBY (₹৪৩৬/বছর) সরকারি প্রকল্প যুক্ত করুন।', example: 'ব্যাংক শাখায় বছরে ₹৫০০-এর কমে PMSBY ও PMJJBY বীমায় নাম নথিভুক্ত করা।', mistake: 'বীমাকে কম রিটার্ন দেওয়া বিনিয়োগ পলিসির সাথে মিশিয়ে ফেলা।', action: 'আপনার পরিবারের স্বাস্থ্য ও দুর্ঘটনা বীমা কভারেজ যাচাই করুন।', toolName: 'সরকারি প্রকল্প দেখুন', q: 'স্বাস্থ্য বীমার প্রধান ভূমিকা কী?', opts: ['হাসপাতালের বিল থেকে সঞ্চয় রক্ষা করা', 'মাসিক সুদ আয় করা'] }
         }
       },
       {
         id: 12, lvl: 'Beginner', toolLink: '#business-safety', ans: 0,
         content: {
-          en: {
-            title: '12. Financial Safety & Fraud Prevention',
-            meaning: 'Protecting your bank account, UPI PIN, OTP, and identity from cyber scammers.',
-            why: 'Scammers target beginners with fake QR codes, KYC links, and lottery calls.',
-            how: 'Never enter UPI PIN to receive money. Never share OTPs. Call 1930 immediately if scammed.',
-            example: 'Refusing to scan a QR code sent by an unknown online buyer.',
-            mistake: 'Clicking unknown WhatsApp links or sharing screen access.',
-            action: 'Test your scam awareness in the Safety Quiz below.',
-            toolName: 'Take Safety Quiz',
-            q: 'Do you ever enter your UPI PIN to RECEIVE money?',
-            opts: ['Never—UPI PIN is only for sending money', 'Yes, always']
-          },
-          mr: {
-            title: '१२. आर्थिक सुरक्षा आणि फसवणूक बचाव',
-            meaning: 'सायबर ठगांपासून तुमचे बँक खाते, UPI PIN, OTP आणि ओळख सुरक्षित ठेवणे.',
-            why: 'ठग बनावट QR कोड, KYC लिंक्स आणि लॉटरी कॉल्सद्वारे नवीन वापरकर्त्यांना फसवतात.',
-            how: 'पैसे मिळवण्यासाठी कधीही UPI PIN टाकू नका. OTP शेअर करू नका. फसवणूक झाल्यास लगेच १९३० वर कॉल करा.',
-            example: 'अनोळखी ऑनलाइन खरेदीदाराने पाठवलेला QR कोड स्कॅन करण्यास नकार देणे.',
-            mistake: 'अनोळखी व्हॉट्सअॅप लिंकवर क्लिक करणे किंवा स्क्रीन शेअर करणे.',
-            action: 'खालील सुरक्षा क्विझमध्ये तुमची जागरूकता तपासा.',
-            toolName: 'सुरक्षा क्विझ सोडवा',
-            q: 'पैसे मिळवण्यासाठी (Receive) कधी UPI PIN टाकावा लागतो का?',
-            opts: ['कधीच नाही—UPI PIN फक्त पैसे पाठवण्यासाठी असतो', 'होय, नेहमी']
-          },
-          hi: {
-            title: '१२. वित्तीय सुरक्षा और धोखाधड़ी से बचाव',
-            meaning: 'साइबर ठगों से अपने बैंक खाते, UPI PIN, OTP और पहचान की रक्षा करना।',
-            why: 'ठग नकली QR कोड, KYC लिंक और लॉटरी कॉल के जरिए लोगों को निशाना बनाते हैं।',
-            how: 'पैसे प्राप्त करने के लिए कभी UPI PIN न डालें। OTP साझा न करें। ठगी होने पर तुरंत 1930 पर कॉल करें।',
-            example: 'किसी अनजान ऑनलाइन खरीदार द्वारा भेजे गए QR कोड को स्कैन करने से मना करना।',
-            mistake: 'अनजान व्हाट्सएप लिंक पर क्लिक करना या स्क्रीन एक्सेस साझा करना।',
-            action: 'नीचे दिए गए सुरक्षा क्विज़ में अपनी जागरूकता जांचें।',
-            toolName: 'सुरक्षा क्विज़ दें',
-            q: 'क्या पैसे प्राप्त करने (Receive) के लिए कभी UPI PIN डालना पड़ता है?',
-            opts: ['कभी नहीं—UPI PIN केवल पैसे भेजने के लिए होता है', 'हाँ, हमेशा']
-          },
-          gu: {
-            title: '૧૨. નાણાકીય સુરક્ષા અને છેતરપિંડીથી બચાવ',
-            meaning: 'સાયબર ઠગોથી તમારા બેંક ખાતા, UPI PIN, OTP અને ઓળખનું રક્ષણ કરવું.',
-            why: 'ઠગ લોકો નકલી QR કોડ, KYC લિંક્સ અને લોટરી કોલ્સ દ્વારા છેતરપિંડી કરે છે.',
-            how: 'પૈસા મેળવવા માટે ક્યારેય UPI PIN નાખવો નહીં. OTP શેર ન કરો. છેતરપિંડી થાય તો તરત ૧૯૩૦ પર કોલ કરો.',
-            example: 'અજાણ્યા ઓનલાઈન ખરીદદારે મોકલેલો QR કોડ સ્કેન કરવાનો ઇનકાર કરવો.',
-            mistake: 'અજાણી વોટ્સએપ લિંક પર ક્લિક કરવું અથવા સ્ક્રીન શેર કરવી.',
-            action: 'નીચે આપેલ સુરક્ષા ક્વિઝમાં તમારી જાગૃતિ તપાસો.',
-            toolName: 'સુરક્ષા ક્વિઝ આપો',
-            q: 'શું પૈસા મેળવવા (Receive) માટે ક્યારેય UPI PIN નાખવો પડે છે?',
-            opts: ['ક્યારેય નહીં—UPI PIN માત્ર પૈસા મોકલવા માટે જ હોય છે', 'હા, હંમેશા']
-          },
-          ta: {
-            title: '12. நிதி பாதுகாப்பு மற்றும் மோசடி தடுப்பு',
-            meaning: 'சைபர் மோசடியாளர்களிடமிருந்து உங்கள் வங்கிக் கணக்கு, UPI PIN, OTP ஆகியவற்றைப் பாதுகாத்தல்.',
-            why: 'போலி QR குறியீடுகள், KYC இணைப்புகள் மூலம் மோசடியாளர்கள் ஏமாற்றுகிறார்கள்.',
-            how: 'பணம் பெறுவதற்கு ஒருபோதும் UPI PIN உள்ளிட வேண்டாம். OTP பகிர வேண்டாம். மோசடி நடந்தால் 1930-க்கு அழைக்கவும்.',
-            example: 'அறிமுகமில்லாத வாங்குபவர் அனுப்பிய QR குறியீட்டை ஸ்கேன் செய்ய மறுப்பது.',
-            mistake: 'தெரியாத வாட்ஸ்அப் இணைப்புகளைக் கிளிக் செய்வது அல்லது திரை அணுகலைப் பகிர்வது.',
-            action: 'கீழே உள்ள பாதுகாப்பு வினாடி வினாவில் உங்கள் விழிப்புணர்வைச் சோதிக்கவும்.',
-            toolName: 'பாதுகாப்பு வினாடி வினா',
-            q: 'பணம் பெறுவதற்கு (Receive) எப்போதாவது UPI PIN உள்ளிட வேண்டுமா?',
-            opts: ['ஒருபோதும் இல்லை—UPI PIN பணம் அனுப்புவதற்கு மட்டுமே', 'ஆம், எப்போதும்']
-          },
-          bn: {
-            title: '১২. আর্থিক নিরাপত্তা ও প্রতারণা প্রতিরোধ',
-            meaning: 'সাইবার প্রতারকদের হাত থেকে আপনার ব্যাংক অ্যাকাউন্ট, UPI PIN ও OTP রক্ষা করা।',
-            why: 'প্রতারকরা ভুয়ো QR কোড, KYC লিঙ্ক এবং লটারি কলের মাধ্যমে মানুষকে ঠকায়।',
-            how: 'টাকা পাওয়ার জন্য কখনোই UPI PIN দেবেন না। OTP শেয়ার করবেন না। প্রতারিত হলে সাথে সাথে ১৯৩০ নম্বরে কল করুন।',
-            example: 'অপরিচিত অনলাইন ক্রেতার পাঠানো QR কোড স্ক্যান করতে অস্বীকার করা।',
-            mistake: 'অজানা হোয়াটসঅ্যাপ লিঙ্কে ক্লিক করা বা স্ক্রিন শেয়ার করা।',
-            action: 'নিচের নিরাপত্তা কুইজে আপনার সচেতনতা যাচাই করুন।',
-            toolName: 'নিরাপত্তা কুইজ দিন',
-            q: 'টাকা পাওয়ার (Receive) জন্য কি কখনো UPI PIN দিতে হয়?',
-            opts: ['কখনোই না—UPI PIN শুধুমাত্র টাকা পাঠানোর জন্য', 'হ্যাঁ, সবসময়']
-          }
+          en: { title: '12. Financial Safety & Fraud Prevention', meaning: 'Protecting your bank account, UPI PIN, OTP, and identity from cyber scammers.', why: 'Scammers target beginners with fake QR codes, KYC links, and lottery calls.', how: 'Never enter UPI PIN to receive money. Never share OTPs. Call 1930 immediately if scammed.', example: 'Refusing to scan a QR code sent by an unknown online buyer.', mistake: 'Clicking unknown WhatsApp links or sharing screen access.', action: 'Test your scam awareness in the Safety Quiz below.', toolName: 'Take Safety Quiz', q: 'Do you ever enter your UPI PIN to RECEIVE money?', opts: ['Never—UPI PIN is only for sending money', 'Yes, always'] },
+          mr: { title: '१२. आर्थिक सुरक्षा आणि फसवणूक बचाव', meaning: 'सायबर ठगांपासून तुमचे बँक खाते, UPI PIN, OTP आणि ओळख सुरक्षित ठेवणे.', why: 'ठग बनावट QR कोड, KYC लिंक्स आणि लॉटरी कॉल्सद्वारे नवीन वापरकर्त्यांना फसवतात.', how: 'पैसे मिळवण्यासाठी कधीही UPI PIN टाकू नका. OTP शेअर करू नका. फसवणूक झाल्यास लगेच १९३० वर कॉल करा.', example: 'अनोळखी ऑनलाइन खरेदीदाराने पाठवलेला QR कोड स्कॅन करण्यास नकार देणे.', mistake: 'अनोळखी व्हॉट्सअॅप लिंकवर क्लिक करणे किंवा स्क्रीन शेअर करणे.', action: 'खालील सुरक्षा क्विझमध्ये तुमची जागरूकता तपासा.', toolName: 'सुरक्षा क्विझ सोडवा', q: 'पैसे मिळवण्यासाठी (Receive) कधी UPI PIN टाकावा लागतो का?', opts: ['कधीच नाही—UPI PIN फक्त पैसे पाठवण्यासाठी असतो', 'होय, नेहमी'] },
+          hi: { title: '१२. वित्तीय सुरक्षा और धोखाधड़ी से बचाव', meaning: 'साइबर ठगों से अपने बैंक खाते, UPI PIN, OTP और पहचान की रक्षा करना।', why: 'ठग नकली QR कोड, KYC लिंक और लॉटरी कॉल के जरिए लोगों को निशाना बनाते हैं।', how: 'पैसे प्राप्त करने के लिए कभी UPI PIN न डालें। OTP साझा न करें। ठगी होने पर तुरंत 1930 पर कॉल करें।', example: 'किसी अनजान ऑनलाइन खरीदार द्वारा भेजे गए QR कोड को स्कैन करने से मना करना।', mistake: 'अनजान व्हाट्सएप लिंक पर क्लिक करना या स्क्रीन एक्सेस साझा करना।', action: 'नीचे दिए गए सुरक्षा क्विज़ में अपनी जागरूकता जांचें।', toolName: 'सुरक्षा क्विज़ दें', q: 'क्या पैसे प्राप्त करने (Receive) के लिए कभी UPI PIN डालना पड़ता है?', opts: ['कभी नहीं—UPI PIN केवल पैसे भेजने के लिए होता है', 'हाँ, हमेशा'] },
+          gu: { title: '૧૨. નાણાકીય સુરક્ષા અને છેતરપિંડીથી બચાવ', meaning: 'સાયબર ઠગોથી તમારા બેંક ખાતા, UPI PIN, OTP અને ઓળખનું રક્ષણ કરવું.', why: 'ઠગ લોકો નકલી QR કોડ, KYC લિંક્સ અને લોટરી કોલ્સ દ્વારા છેતરપિંડી કરે છે.', how: 'પૈસા મેળવવા માટે ક્યારેય UPI PIN નાખવો નહીં. OTP શેર ન કરો. છેતરપિંડી થાય તો તરત ૧૯૩૦ પર કોલ કરો.', example: 'અજાણ્યા ઓનલાઈન ખરીદદારે મોકલેલો QR કોડ સ્કેન કરવાનો ઇનકાર કરવો.', mistake: 'અજાણી વોટ્સએપ લિંક પર ક્લિક કરવું અથવા સ્ક્રીન શેર કરવી.', action: 'નીચે આપેલ સુરક્ષા ક્વિઝમાં તમારી જાગૃતિ તપાસો.', toolName: 'સુરક્ષા ક્વિઝ આપો', q: 'શું પૈસા મેળવવા (Receive) માટે ક્યારેય UPI PIN નાખવો પડે છે?', opts: ['ક્યારેય નહીં—UPI PIN માત્ર પૈસા મોકલવા માટે જ હોય છે', 'હા, હંમેશા'] },
+          ta: { title: '12. நிதி பாதுகாப்பு மற்றும் மோசடி தடுப்பு', meaning: 'சைபர் மோசடியாளர்களிடமிருந்து உங்கள் வங்கிக் கணக்கு, UPI PIN, OTP ஆகியவற்றைப் பாதுகாத்தல்.', why: 'போலி QR குறியீடுகள், KYC இணைப்புகள் மூலம் மோசடியாளர்கள் ஏமாற்றுகிறார்கள்.', how: 'பணம் பெறுவதற்கு ஒருபோதும் UPI PIN உள்ளிட வேண்டாம். OTP பகிர வேண்டாம். மோசடி நடந்தால் 1930-க்கு அழைக்கவும்.', example: 'அறிமுகமில்லாத வாங்குபவர் அனுப்பிய QR குறியீட்டை ஸ்கேன் செய்ய மறுப்பது.', mistake: 'தெரியாத வாட்ஸ்அப் இணைப்புகளைக் கிளிக் செய்வது அல்லது திரை அணுகலைப் பகிர்வது.', action: 'கீழே உள்ள பாதுகாப்பு வினாடி வினாவில் உங்கள் விழிப்புணர்வைச் சோதிக்கவும்.', toolName: 'பாதுகாப்பு வினாடி வினா', q: 'பணம் பெறுவதற்கு (Receive) எப்போதாவது UPI PIN உள்ளிட வேண்டுமா?', opts: ['ஒருபோதும் இல்லை—UPI PIN பணம் அனுப்புவதற்கு மட்டுமே', 'ஆம், எப்போதும்'] },
+          bn: { title: '১২. আর্থিক নিরাপত্তা ও প্রতারণা প্রতিরোধ', meaning: 'সাইবার প্রতারকদের হাত থেকে আপনার ব্যাংক অ্যাকাউন্ট, UPI PIN ও OTP রক্ষা করা।', why: 'প্রতারকরা ভুয়ো QR কোড, KYC লিঙ্ক এবং লটারি কলের মাধ্যমে মানুষকে ঠকায়।', how: 'টাকা পাওয়ার জন্য কখনোই UPI PIN দেবেন না। OTP শেয়ার করবেন না। প্রতারিত হলে সাথে সাথে ১৯৩০ নম্বরে কল করুন।', example: 'অপরিচিত অনলাইন ক্রেতার পাঠানো QR কোড স্ক্যান করতে অস্বীকার করা।', mistake: 'অজানা হোয়াটসঅ্যাপ লিঙ্কে ক্লিক করা বা স্ক্রিন শেয়ার করা।', action: 'নিচের নিরাপত্তা কুইজে আপনার সচেতনতা যাচাই করুন।', toolName: 'নিরাপত্তা কুইজ দিন', q: 'টাকা পাওয়ার (Receive) জন্য কি কখনো UPI PIN দিতে হয়?', opts: ['কখনোই না—UPI PIN শুধুমাত্র টাকা পাঠানোর জন্য', 'হ্যাঁ, সবসময়'] }
         }
       },
       {
         id: 13, lvl: 'Advanced', toolLink: '#family-shg', ans: 0,
         content: {
-          en: {
-            title: '13. Family Financial Planning',
-            meaning: 'Aligning household income with groceries, children’s education, and emergency reserves.',
-            why: 'Shared financial transparency keeps families resilient during emergencies.',
-            how: 'Conduct a monthly 20-minute family budget review and organize nominee records.',
-            example: 'Planning a dedicated education fund for children’s college studies.',
-            mistake: 'Keeping one partner unaware of family bank or insurance records.',
-            action: 'Create your household budget in Family Finance.',
-            toolName: 'Open Family Planner',
-            q: 'Why should family members know about bank and insurance records?',
-            opts: ['For quick access during emergencies', 'Not necessary']
-          },
-          mr: {
-            title: '१३. कौटुंबिक आर्थिक नियोजन',
-            meaning: 'घरातील उत्पन्न, किराणा, मुलांचे शिक्षण आणि आपत्कालीन राखीव निधी यांचा योग्य मेळ घालणे.',
-            why: 'आर्थिक पारदर्शकतेमुळे कठीण काळात कुटुंब भक्कम राहते.',
-            how: 'दरमहा २० मिनिटे कुटुंबासोबत बजेटचा आढावा घ्या आणि नॉमिनी कागदपत्रे व्यवस्थित ठेवा.',
-            example: 'मुलांच्या उच्च शिक्षणासाठी स्वतंत्र शिक्षण निधीचे नियोजन करणे.',
-            mistake: 'घरातील बँक खाते किंवा विमा कागदपत्रांबद्दल जोडीदाराला माहिती नसणे.',
-            action: 'कौटुंबिक वित्त विभागात तुमच्या घराचे बजेट तयार करा.',
-            toolName: 'कौटुंबिक प्लॅनर उघडा',
-            q: 'कुटुंबातील सदस्यांना बँक आणि विमा नोंदींची माहिती का असावी?',
-            opts: ['आणीबाणीच्या काळात त्वरित मदतीसाठी', 'आवश्यक नाही']
-          },
-          hi: {
-            title: '१३. पारिवारिक वित्तीय योजना',
-            meaning: 'घरेलू आय का राशन, बच्चों की शिक्षा और आपातकालीन कोष के साथ सही तालमेल बिठाना।',
-            why: 'साझा वित्तीय पारदर्शिता संकट के समय परिवार को मजबूत रखती है।',
-            how: 'हर महीने 20 मिनट परिवार के साथ बजट की समीक्षा करें और नॉमिनी रिकॉर्ड व्यवस्थित रखें।',
-            example: 'बच्चों की कॉलेज की पढ़ाई के लिए एक समर्पित शिक्षा कोष बनाना।',
-            mistake: 'जीवनसाथी को परिवार के बैंक या बीमा दस्तावेजों की जानकारी न होना।',
-            action: 'पारिवारिक वित्त केंद्र में अपने घर का बजट बनाएं।',
-            toolName: 'पारिवारिक प्लानर खोलें',
-            q: 'परिवार के सदस्यों को बैंक और बीमा रिकॉर्ड की जानकारी क्यों होनी चाहिए?',
-            opts: ['आपात स्थिति में त्वरित पहुंच के लिए', 'आवश्यक नहीं है']
-          },
-          gu: {
-            title: '૧૩. કૌટુંબિક નાણાકીય આયોજન',
-            meaning: 'ઘરની આવકને કરિયાણું, બાળકોના શિક્ષણ અને કટોકટી ભંડોળ સાથે સંતુલિત કરવી.',
-            why: 'નાણાકીય પારદર્શિતા કટોકટીના સમયમાં પરિવારને મજબૂત રાખે છે.',
-            how: 'દર મહિને ૨૦ મિનિટ પરિવાર સાથે બજેટની સમીક્ષા કરો અને નોમિની રેકોર્ડ વ્યવસ્થિત રાખો.',
-            example: 'બાળકોના ઉચ્ચ અભ્યાસ માટે અલગ શિક્ષણ ભંડોળનું આયોજન કરવું.',
-            mistake: 'પરિવારના બેંક કે વીમા દસ્તાવેજો વિશે જીવનસાથીને જાણ ન હોવી.',
-            action: 'કૌટુંબિક નાણાં વિભાગમાં તમારા ઘરનું બજેટ બનાવો.',
-            toolName: 'કૌટુંબિક પ્લાનર ખોલો',
-            q: 'પરિવારના સભ્યોને બેંક અને વીમા રેકોર્ડની જાણ શા માટે હોવી જોઈએ?',
-            opts: ['કટોકટી દરમિયાન ઝડપી મદદ માટે', 'જરૂરી નથી']
-          },
-          ta: {
-            title: '13. குடும்ப நிதித் திட்டமிடல்',
-            meaning: 'வீட்டு வருமானத்தை மளிகை, குழந்தைகள் கல்வி மற்றும் அவசர நிதியுடன் ஒருங்கிணைத்தல்.',
-            why: 'பகிரப்பட்ட நிதி வெளிப்படைத்தன்மை அவசர காலங்களில் குடும்பத்தை வலிமையாக வைத்திருக்கும்.',
-            how: 'மாதம் 20 நிமிடங்கள் குடும்ப பட்ஜெட்டை மதிப்பாய்வு செய்து நாமினி ஆவணங்களை ஒழுங்குபடுத்துங்கள்.',
-            example: 'குழந்தைகளின் கல்லூரிப் படிப்பிற்காக பிரத்யேக கல்வி நிதியைத் திட்டமிடுவது.',
-            mistake: 'குடும்ப வங்கி அல்லது காப்பீட்டு ஆவணங்களைப் பற்றி வாழ்க்கைத் துணைக்குத் தெரியாமல் இருப்பது.',
-            action: 'குடும்ப நிதி மையத்தில் உங்கள் வீட்டு பட்ஜெட்டை உருவாக்குங்கள்.',
-            toolName: 'குடும்பத் திட்டத்தைத் திறக்கவும்',
-            q: 'குடும்ப உறுப்பினர்களுக்கு வங்கி மற்றும் காப்பீட்டு ஆவணங்கள் பற்றி ஏன் தெரிந்திருக்க வேண்டும்?',
-            opts: ['அவசர காலங்களில் விரைவாக அணுகுவதற்கு', 'தேவையில்லை']
-          },
-          bn: {
-            title: '১৩. পারিবারিক আর্থিক পরিকল্পনা',
-            meaning: 'পরিবারের আয়ের সাথে বাজার, সন্তানদের পড়াশোনা এবং জরুরি তহবিলের সমন্বয় করা।',
-            why: 'আর্থিক স্বচ্ছতা বিপদের সময় পরিবারকে শক্তিশালী রাখে।',
-            how: 'প্রতি মাসে ২০ মিনিট পরিবারের সাথে বাজেট পর্যালোচনা করুন এবং নমিনি নথি গুছিয়ে রাখুন।',
-            example: 'সন্তানদের উচ্চশিক্ষার জন্য আলাদা শিক্ষা তহবিল পরিকল্পনা করা।',
-            mistake: 'পরিবারের ব্যাংক বা বীমা নথিপত্র সম্পর্কে জীবনসঙ্গীকে না জানানো।',
-            action: 'পারিবারিক অর্থ বিভাগে আপনার সংসারের বাজেট তৈরি করুন।',
-            toolName: 'পারিবারিক প্ল্যানার খুলুন',
-            q: 'পরিবারের সদস্যদের ব্যাংক ও বীমা নথি সম্পর্কে জানা কেন প্রয়োজন?',
-            opts: ['জরুরি অবস্থায় দ্রুত ব্যবস্থা নেওয়ার জন্য', 'প্রয়োজন নেই']
-          }
+          en: { title: '13. Family Financial Planning', meaning: 'Aligning household income with groceries, children’s education, and emergency reserves.', why: 'Shared financial transparency keeps families resilient during emergencies.', how: 'Conduct a monthly 20-minute family budget review and organize nominee records.', example: 'Planning a dedicated education fund for children’s college studies.', mistake: 'Keeping one partner unaware of family bank or insurance records.', action: 'Create your household budget in Family Finance.', toolName: 'Open Family Planner', q: 'Why should family members know about bank and insurance records?', opts: ['For quick access during emergencies', 'Not necessary'] },
+          mr: { title: '१३. कौटुंबिक आर्थिक नियोजन', meaning: 'घरातील उत्पन्न, किराणा, मुलांचे शिक्षण आणि आपत्कालीन राखीव निधी यांचा योग्य मेळ घालणे.', why: 'आर्थिक पारदर्शकतेमुळे कठीण काळात कुटुंब भक्कम राहते.', how: 'दरमहा २० मिनिटे कुटुंबासोबत बजेटचा आढावा घ्या आणि नॉमिनी कागदपत्रे व्यवस्थित ठेवा.', example: 'मुलांच्या उच्च शिक्षणासाठी स्वतंत्र शिक्षण निधीचे नियोजन करणे.', mistake: 'घरातील बँक खाते किंवा विमा कागदपत्रांबद्दल जोडीदाराला माहिती नसणे.', action: 'कौटुंबिक वित्त विभागात तुमच्या घराचे बजेट तयार करा.', toolName: 'कौटुंबिक प्लॅनर उघडा', q: 'कुटुंबातील सदस्यांना बँक आणि विमा नोंदींची माहिती का असावी?', opts: ['आणीबाणीच्या काळात त्वरित मदतीसाठी', 'आवश्यक नाही'] },
+          hi: { title: '१३. पारिवारिक वित्तीय योजना', meaning: 'घरेलू आय का राशन, बच्चों की शिक्षा और आपातकालीन कोष के साथ सही तालमेल बिठाना।', why: 'साझा वित्तीय पारदर्शिता संकट के समय परिवार को मजबूत रखती है।', how: 'हर महीने 20 मिनट परिवार के साथ बजट की समीक्षा करें और नॉमिनी रिकॉर्ड व्यवस्थित रखें।', example: 'बच्चों की कॉलेज की पढ़ाई के लिए एक समर्पित शिक्षा कोष बनाना।', mistake: 'जीवनसाथी को परिवार के बैंक या बीमा दस्तावेजों की जानकारी न होना।', action: 'पारिवारिक वित्त केंद्र में अपने घर का बजट बनाएं।', toolName: 'पारिवारिक प्लानर खोलें', q: 'परिवार के सदस्यों को बैंक और बीमा रिकॉर्ड की जानकारी क्यों होनी चाहिए?', opts: ['आपात स्थिति में त्वरित पहुंच के लिए', 'आवश्यक नहीं है'] },
+          gu: { title: '૧૩. કૌટુંબિક નાણાકીય આયોજન', meaning: 'ઘરની આવકને કરિયાણું, બાળકોના શિક્ષણ અને કટોકટી ભંડોળ સાથે સંતુલિત કરવી.', why: 'નાણાકીય પારદર્શિતા કટોકટીના સમયમાં પરિવારને મજબૂત રાખે છે.', how: 'દર મહિને ૨૦ મિનિટ પરિવાર સાથે બજેટની સમીક્ષા કરો અને નોમિની રેકોર્ડ વ્યવસ્થિત રાખો.', example: 'બાળકોના ઉચ્ચ અભ્યાસ માટે અલગ શિક્ષણ ભંડોળનું આયોજન કરવું.', mistake: 'પરિવારના બેંક કે વીમા દસ્તાવેજો વિશે જીવનસાથીને જાણ ન હોવી.', action: 'કૌટુંબિક નાણાં વિભાગમાં તમારા ઘરનું બજેટ બનાવો.', toolName: 'કૌટુંબિક પ્લાનર ખોલો', q: 'પરિવારના સભ્યોને બેંક અને વીમા રેકોર્ડની જાણ શા માટે હોવી જોઈએ?', opts: ['કટોકટી દરમિયાન ઝડપી મદદ માટે', 'જરૂરી નથી'] },
+          ta: { title: '13. குடும்ப நிதித் திட்டமிடல்', meaning: 'வீட்டு வருமானத்தை மளிகை, குழந்தைகள் கல்வி மற்றும் அவசர நிதியுடன் ஒருங்கிணைத்தல்.', why: 'பகிரப்பட்ட நிதி வெளிப்படைத்தன்மை அவசர காலங்களில் குடும்பத்தை வலிமையாக வைத்திருக்கும்.', how: 'மாதம் 20 நிமிடங்கள் குடும்ப பட்ஜெட்டை மதிப்பாய்வு செய்து நாமினி ஆவணங்களை ஒழுங்குபடுத்துங்கள்.', example: 'குழந்தைகளின் கல்லூரிப் படிப்பிற்காக பிரத்யேக கல்வி நிதியைத் திட்டமிடுவது.', mistake: 'குடும்ப வங்கி அல்லது காப்பீட்டு ஆவணங்களைப் பற்றி வாழ்க்கைத் துணைக்குத் தெரியாமல் இருப்பது.', action: 'குடும்ப நிதி மையத்தில் உங்கள் வீட்டு பட்ஜெட்டை உருவாக்குங்கள்.', toolName: 'குடும்பத் திட்டத்தைத் திறக்கவும்', q: 'குடும்ப உறுப்பினர்களுக்கு வங்கி மற்றும் காப்பீட்டு ஆவணங்கள் பற்றி ஏன் தெரிந்திருக்க வேண்டும்?', opts: ['அவசர காலங்களில் விரைவாக அணுகுவதற்கு', 'தேவையில்லை'] },
+          bn: { title: '১৩. পারিবারিক আর্থিক পরিকল্পনা', meaning: 'পরিবারের আয়ের সাথে বাজার, সন্তানদের পড়াশোনা এবং জরুরি তহবিলের সমন্বয় করা।', why: 'আর্থিক স্বচ্ছতা বিপদের সময় পরিবারকে শক্তিশালী রাখে।', how: 'প্রতি মাসে ২০ মিনিট পরিবারের সাথে বাজেট পর্যালোচনা করুন এবং নমিনি নথি গুছিয়ে রাখুন।', example: 'সন্তানদের উচ্চশিক্ষার জন্য আলাদা শিক্ষা তহবিল পরিকল্পনা করা।', mistake: 'পরিবারের ব্যাংক বা বীমা নথিপত্র সম্পর্কে জীবনসঙ্গীকে না জানানো।', action: 'পারিবারিক অর্থ বিভাগে আপনার সংসারের বাজেট তৈরি করুন।', toolName: 'পারিবারিক প্ল্যানার খুলুন', q: 'পরিবারের সদস্যদের ব্যাংক ও বীমা নথি সম্পর্কে জানা কেন প্রয়োজন?', opts: ['জরুরি অবস্থায় দ্রুত ব্যবস্থা নেওয়ার জন্য', 'প্রয়োজন নেই'] }
         }
       },
       {
         id: 14, lvl: 'Advanced', toolLink: '#business-safety', ans: 0,
         content: {
-          en: {
-            title: '14. Entrepreneurship & Business Finance',
-            meaning: 'Managing business costs, pricing, working capital, and profit separately from home money.',
-            why: 'Mixing home and shop cash hides whether a business is truly profitable.',
-            how: 'Track raw material + overhead + your own labor when pricing products.',
-            example: 'A tailoring unit calculating cloth + thread + electricity + labor before setting rates.',
-            mistake: 'Forgetting to pay yourself a fair labor wage in product pricing.',
-            action: 'Test your product pricing in the Business Calculator.',
-            toolName: 'Open Pricing Calculator',
-            q: 'Why keep business cash separate from household cash?',
-            opts: ['To measure true profit and protect working capital', 'No reason']
-          },
-          mr: {
-            title: '१४. उद्योजकता आणि व्यवसाय वित्त',
-            meaning: 'व्यवसायाचा खर्च, किंमत निश्चिती, खेळते भांडवल आणि नफा घराच्या पैशांपासून वेगळा ठेवणे.',
-            why: 'घराचे आणि दुकानाचे पैसे एकत्र केल्यास व्यवसाय खरोखर फायद्यात आहे का ते समजत नाही.',
-            how: 'वस्तूची किंमत ठरवताना कच्चा माल + इतर खर्च + तुमची स्वतःची मजुरी मोजा.',
-            example: 'शिलाई व्यवसायात कापड + दोरा + वीज + स्वतःची मजुरी मोजून दर ठरवणे.',
-            mistake: 'वस्तूच्या किमतीत स्वतःच्या मेहनतीचा मोबदला न धरणे.',
-            action: 'व्यवसाय कॅल्क्युलेटरमध्ये तुमच्या उत्पादनाची किंमत तपासा.',
-            toolName: 'किंमत कॅल्क्युलेटर उघडा',
-            q: 'व्यवसायाची रोख रक्कम घरगुती पैशांपासून वेगळी का ठेवावी?',
-            opts: ['खरा नफा मोजण्यासाठी आणि खेळते भांडवल सुरक्षित ठेवण्यासाठी', 'काही कारण नाही']
-          },
-          hi: {
-            title: '१४. उद्यमिता और व्यवसाय वित्त',
-            meaning: 'व्यवसाय की लागत, मूल्य निर्धारण, कार्यशील पूंजी और लाभ को घर के पैसों से अलग रखना।',
-            why: 'घर और दुकान की नकदी मिलाने से यह पता नहीं चलता कि व्यवसाय वास्तव में लाभ में है या नहीं।',
-            how: 'उत्पाद की कीमत तय करते समय कच्चा माल + ऊपरी खर्च + अपनी मेहनत जोड़ें।',
-            example: 'सिलाई इकाई में कपड़ा + धागा + बिजली + अपनी मजदूरी जोड़कर दर तय करना।',
-            mistake: 'उत्पाद की कीमत में अपनी खुद की मजदूरी जोड़ना भूल जाना।',
-            action: 'बिजनेस कैलकुलेटर में अपने उत्पाद की कीमत जांचें।',
-            toolName: 'मूल्य कैलकुलेटर खोलें',
-            q: 'व्यापार की नकदी को घरेलू नकदी से अलग क्यों रखना चाहिए?',
-            opts: ['सही लाभ मापने और कार्यशील पूंजी की रक्षा के लिए', 'कोई कारण नहीं']
-          },
-          gu: {
-            title: '૧૪. ઉદ્યોગસાહસિકતા અને વ્યવસાય નાણાં',
-            meaning: 'વ્યવસાયનો ખર્ચ, કિંમત નિર્ધારણ, કાર્યશીલ મૂડી અને નફો ઘરના પૈસાથી અલગ રાખવા.',
-            why: 'ઘર અને દુકાનના પૈસા ભેગા કરવાથી વ્યવસાય ખરેખર નફામાં છે કે નહીં તે ખબર પડતી નથી.',
-            how: 'વસ્તુની કિંમત નક્કી કરતી વખતે કાચો માલ + અન્ય ખર્ચ + તમારી પોતાની મજૂરી ગણો.',
-            example: 'સીવણ કામમાં કાપડ + દોરો + વીજળી + પોતાની મજૂરી ગણીને ભાવ નક્કી કરવો.',
-            mistake: 'વસ્તુની કિંમતમાં પોતાની મહેનતનું વળતર ગણવાનું ભૂલી જવું.',
-            action: 'બિઝનેસ કેલ્ક્યુલેટરમાં તમારા ઉત્પાદનની કિંમત તપાસો.',
-            toolName: 'કિંમત કેલ્ક્યુલેટર ખોલો',
-            q: 'વ્યવસાયની રોકડ ઘરના પૈસાથી અલગ કેમ રાખવી જોઈએ?',
-            opts: ['સાચો નફો માપવા અને કાર્યશીલ મૂડી બચાવવા માટે', 'કોઈ કારણ નથી']
-          },
-          ta: {
-            title: '14. தொழில்முனைவு மற்றும் வணிக நிதி',
-            meaning: 'வணிகச் செலவுகள், விலை நிர்ணயம், நடைமுறை மூலதனம் மற்றும் லாபத்தை வீட்டுப் பணத்திலிருந்து தனித்தனியாக நிர்வகித்தல்.',
-            why: 'வீட்டுப் பணத்தையும் கடைப் பணத்தையும் கலப்பதால் உண்மையான லாபம் தெரியாமல் போகும்.',
-            how: 'பொருட்களுக்கு விலை நிர்ணயிக்கும்போது மூலப்பொருள் + இதர செலவு + உங்கள் உழைப்புக் கூலியைச் சேர்க்கவும்.',
-            example: 'தையல் தொழிலில் துணி + நூல் + மின்சாரம் + உங்கள் உழைப்பைக் கணக்கிட்டு கட்டணம் நிர்ணயிப்பது.',
-            mistake: 'பொருளின் விலையில் உங்கள் உழைப்புக்கான ஊதியத்தைச் சேர்க்க மறப்பது.',
-            action: 'வணிக கால்குலேட்டரில் உங்கள் தயாரிப்பு விலையைச் சோதிக்கவும்.',
-            toolName: 'விலை கால்குலேட்டரைத் திறக்கவும்',
-            q: 'வணிகப் பணத்தை வீட்டுப் பணத்திலிருந்து ஏன் தனித்தனியாக வைத்திருக்க வேண்டும்?',
-            opts: ['உண்மையான லாபத்தை அளவிடவும் நடைமுறை மூலதனத்தைப் பாதுகாக்கவும்', 'காரணம் இல்லை']
-          },
-          bn: {
-            title: '১৪. উদ্যোক্তা ও ব্যবসা অর্থনীতি',
-            meaning: 'ব্যবসার খরচ, মূল্য নির্ধারণ, চলতি মূলধন এবং লাভ সংসারের টাকা থেকে আলাদা রাখা।',
-            why: 'সংসার ও দোকানের টাকা মিশিয়ে ফেললে ব্যবসা আসলে লাভে আছে কি না তা বোঝা যায় না।',
-            how: 'পণ্যের দাম ঠিক করার সময় কাঁচামাল + আনুষঙ্গিক খরচ + আপনার নিজের শ্রম যোগ করুন।',
-            example: 'সেলাই কাজে কাপড় + সুতো + বিদ্যুৎ + নিজের মজুরি হিসাব করে দর ঠিক করা।',
-            mistake: 'পণ্যের দামে নিজের পরিশ্রমের মজুরি ধরতে ভুলে যাওয়া।',
-            action: 'বিজনেস ক্যালকুলেটরে আপনার পণ্যের দাম যাচাই করুন।',
-            toolName: 'মূল্য ক্যালকুলেটর খুলুন',
-            q: 'ব্যবসার নগদ টাকা সংসারের টাকা থেকে আলাদা রাখা উচিত কেন?',
-            opts: ['সঠিক লাভ পরিমাপ করতে এবং চলতি মূলধন রক্ষা করতে', 'কোনো কারণ নেই']
-          }
+          en: { title: '14. Entrepreneurship & Business Finance', meaning: 'Managing business costs, pricing, working capital, and profit separately from home money.', why: 'Mixing home and shop cash hides whether a business is truly profitable.', how: 'Track raw material + overhead + your own labor when pricing products.', example: 'A tailoring unit calculating cloth + thread + electricity + labor before setting rates.', mistake: 'Forgetting to pay yourself a fair labor wage in product pricing.', action: 'Test your product pricing in the Business Calculator.', toolName: 'Open Pricing Calculator', q: 'Why keep business cash separate from household cash?', opts: ['To measure true profit and protect working capital', 'No reason'] },
+          mr: { title: '१४. उद्योजकता आणि व्यवसाय वित्त', meaning: 'व्यवसायाचा खर्च, किंमत निश्चिती, खेळते भांडवल आणि नफा घराच्या पैशांपासून वेगळा ठेवणे.', why: 'घराचे आणि दुकानाचे पैसे एकत्र केल्यास व्यवसाय खरोखर फायद्यात आहे का ते समजत नाही.', how: 'वस्तूची किंमत ठरवताना कच्चा माल + इतर खर्च + तुमची स्वतःची मजुरी मोजा.', example: 'शिलाई व्यवसायात कापड + दोरा + वीज + स्वतःची मजुरी मोजून दर ठरवणे.', mistake: 'वस्तूच्या किमतीत स्वतःच्या मेहनतीचा मोबदला न धरणे.', action: 'व्यवसाय कॅल्क्युलेटरमध्ये तुमच्या उत्पादनाची किंमत तपासा.', toolName: 'किंमत कॅल्क्युलेटर उघडा', q: 'व्यवसायाची रोख रक्कम घरगुती पैशांपासून वेगळी का ठेवावी?', opts: ['खरा नफा मोजण्यासाठी आणि खेळते भांडवल सुरक्षित ठेवण्यासाठी', 'काही कारण नाही'] },
+          hi: { title: '१४. उद्यमिता और व्यवसाय वित्त', meaning: 'व्यवसाय की लागत, मूल्य निर्धारण, कार्यशील पूंजी और लाभ को घर के पैसों से अलग रखना।', why: 'घर और दुकान की नकदी मिलाने से यह पता नहीं चलता कि व्यवसाय वास्तव में लाभ में है या नहीं।', how: 'उत्पाद की कीमत तय करते समय कच्चा माल + ऊपरी खर्च + अपनी मेहनत जोड़ें।', example: 'सिलाई इकाई में कपड़ा + धागा + बिजली + अपनी मजदूरी जोड़कर दर तय करना।', mistake: 'उत्पाद की कीमत में अपनी खुद की मजदूरी जोड़ना भूल जाना।', action: 'बिजनेस कैलकुलेटर में अपने उत्पाद की कीमत जांचें।', toolName: 'मूल्य कैलकुलेटर खोलें', q: 'व्यापार की नकदी को घरेलू नकदी से अलग क्यों रखना चाहिए?', opts: ['सही लाभ मापने और कार्यशील पूंजी की रक्षा के लिए', 'कोई कारण नहीं'] },
+          gu: { title: '૧૪. ઉદ્યોગસાહસિકતા અને વ્યવસાય નાણાં', meaning: 'વ્યવસાયનો ખર્ચ, કિંમત નિર્ધારણ, કાર્યશીલ મૂડી અને નફો ઘરના પૈસાથી અલગ રાખવા.', why: 'ઘર અને દુકાનના પૈસા ભેગા કરવાથી વ્યવસાય ખરેખર નફામાં છે કે નહીં તે ખબર પડતી નથી.', how: 'વસ્તુની કિંમત નક્કી કરતી વખતે કાચો માલ + અન્ય ખર્ચ + તમારી પોતાની મજૂરી ગણો.', example: 'સીવણ કામમાં કાપડ + દોરો + વીજળી + પોતાની મજૂરી ગણીને ભાવ નક્કી કરવો.', mistake: 'વસ્તુની કિંમતમાં પોતાની મહેનતનું વળતર ગણવાનું ભૂલી જવું.', action: 'બિઝનેસ કેલ્ક્યુલેટરમાં તમારા ઉત્પાદનની કિંમત તપાસો.', toolName: 'કિંમત કેલ્ક્યુલેટર ખોલો', q: 'વ્યવસાયની રોકડ ઘરના પૈસાથી અલગ કેમ રાખવી જોઈએ?', opts: ['સાચો નફો માપવા અને કાર્યશીલ મૂડી બચાવવા માટે', 'કોઈ કારણ નથી'] },
+          ta: { title: '14. தொழில்முனைவு மற்றும் வணிக நிதி', meaning: 'வணிகச் செலவுகள், விலை நிர்ணயம், நடைமுறை மூலதனம் மற்றும் லாபத்தை வீட்டுப் பணத்திலிருந்து தனித்தனியாக நிர்வகித்தல்.', why: 'வீட்டுப் பணத்தையும் கடைப் பணத்தையும் கலப்பதால் உண்மையான லாபம் தெரியாமல் போகும்.', how: 'பொருட்களுக்கு விலை நிர்ணயிக்கும்போது மூலப்பொருள் + இதர செலவு + உங்கள் உழைப்புக் கூலியைச் சேர்க்கவும்.', example: 'தையல் தொழிலில் துணி + நூல் + மின்சாரம் + உங்கள் உழைப்பைக் கணக்கிட்டு கட்டணம் நிர்ணயிப்பது.', mistake: 'பொருளின் விலையில் உங்கள் உழைப்புக்கான ஊதியத்தைச் சேர்க்க மறப்பது.', action: 'வணிக கால்குலேட்டரில் உங்கள் தயாரிப்பு விலையைச் சோதிக்கவும்.', toolName: 'விலை கால்குலேட்டரைத் திறக்கவும்', q: 'வணிகப் பணத்தை வீட்டுப் பணத்திலிருந்து ஏன் தனித்தனியாக வைத்திருக்க வேண்டும்?', opts: ['உண்மையான லாபத்தை அளவிடவும் நடைமுறை மூலதனத்தைப் பாதுகாக்கவும்', 'காரணம் இல்லை'] },
+          bn: { title: '১৪. উদ্যোক্তা ও ব্যবসা অর্থনীতি', meaning: 'ব্যবসার খরচ, মূল্য নির্ধারণ, চলতি মূলধন এবং লাভ সংসারের টাকা থেকে আলাদা রাখা।', why: 'সংসার ও দোকানের টাকা মিশিয়ে ফেললে ব্যবসা আসলে লাভে আছে কি না তা বোঝা যায় না।', how: 'পণ্যের দাম ঠিক করার সময় কাঁচামাল + আনুষঙ্গিক খরচ + আপনার নিজের শ্রম যোগ করুন।', example: 'সেলাই কাজে কাপড় + সুতো + বিদ্যুৎ + নিজের মজুরি হিসাব করে দর ঠিক করা।', mistake: 'পণ্যের দামে নিজের পরিশ্রমের মজুরি ধরতে ভুলে যাওয়া।', action: 'বিজনেস ক্যালকুলেটরে আপনার পণ্যের দাম যাচাই করুন।', toolName: 'মূল্য ক্যালকুলেটর খুলুন', q: 'ব্যবসার নগদ টাকা সংসারের টাকা থেকে আলাদা রাখা উচিত কেন?', opts: ['সঠিক লাভ পরিমাপ করতে এবং চলতি মূলধন রক্ষা করতে', 'কোনো কারণ নেই'] }
         }
       }
     ];
@@ -2591,12 +1691,121 @@
       renderQuiz();
     }
 
-    // ---------- 10. ASK ARTHSAKHI FLOATING ASSISTANT (6 LANGUAGES) ----------
+    // ---------- 10. ASK ARTHSAKHI GEMINI AI FLOATING ASSISTANT ----------
     const floatingChatWindow = document.getElementById('floatingChatWindow');
     const launcherIcon = document.getElementById('launcherIcon');
     const launcherText = document.getElementById('launcherText');
     const chatMessages = document.getElementById('chatMessages');
     const chatInput = document.getElementById('chatInput');
+    const chatSubmitBtn = document.getElementById('chatSubmitBtn');
+    const chatLangLabel = document.getElementById('chatLangLabel');
+    const voiceBtn = document.getElementById('voiceBtn');
+    const voiceIcon = document.getElementById('voiceIcon');
+
+    const GEMINI_MODEL = "gemini-2.5-flash";
+    const defaultApiKey = ""; // Runtime key if provided by environment
+    let chatHistory = [];
+    let isGenerating = false;
+    let recognition = null;
+    let isRecording = false;
+
+    const CHAT_LOCALIZATION = {
+      en: {
+        name: "English",
+        speechCode: "en-IN",
+        placeholder: "Ask in English...",
+        welcome: "<strong>Namaste! I'm ArthSakhi 2.0 AI</strong> 👋 Ask me anything about budgeting, savings, schemes, or UPI safety:",
+        prompts: [
+          { label: "📊 Allocation Diagnostic?", query: "What is Allocation Diagnostic and how does it help?" },
+          { label: "🌱 Compounding Growth?", query: "What is compounding and how does it grow money?" },
+          { label: "🛡️ UPI Safety Rules", query: "What are the golden rules of UPI safety?" },
+          { label: "🚨 Emergency Fund", query: "How much should I save in an emergency fund?" }
+        ]
+      },
+      mr: {
+        name: "मराठी",
+        speechCode: "mr-IN",
+        placeholder: "मराठीत प्रश्न विचारा...",
+        welcome: "<strong>नमस्कार! मी अर्थसखी २.० AI आहे</strong> 👋 मला बजेट, बचत, सरकारी योजना किंवा UPI सुरक्षेबद्दल काहीही विचारा:",
+        prompts: [
+          { label: "📊 अ‍ॅलोकेशन डायग्नोस्टिक?", query: "Allocation Diagnostic म्हणजे काय?" },
+          { label: "🌱 चक्रवाढ व्याज?", query: "चक्रवाढ व्याज (Compounding) कसे काम करते?" },
+          { label: "🛡️ UPI सुरक्षा नियम", query: "UPI सुरक्षा नियम मराठीत सांगा" },
+          { label: "🚨 इमर्जन्सी फंड", query: "इमर्जन्सी फंड किती असावा?" }
+        ]
+      },
+      hi: {
+        name: "हिंदी",
+        speechCode: "hi-IN",
+        placeholder: "हिंदी में पूछें...",
+        welcome: "<strong>नमस्ते! मैं अर्थसखी २.० AI हूँ</strong> 👋 मुझसे बजट, बचत, सरकारी योजनाओं या UPI सुरक्षा के बारे में पूछें:",
+        prompts: [
+          { label: "📊 एलोकेशन डायग्नोस्टिक?", query: "Allocation Diagnostic क्या है?" },
+          { label: "🌱 कंपाउंडिंग?", query: "कंपाउंडिंग कैसे काम करती है?" },
+          { label: "🛡️ UPI सुरक्षा नियम", query: "UPI सुरक्षा के ज़रूरी नियम बताएं" },
+          { label: "🚨 आपातकालीन निधि", query: "आपातकालीन निधि कितनी होनी चाहिए?" }
+        ]
+      },
+      gu: {
+        name: "ગુજરાતી",
+        speechCode: "gu-IN",
+        placeholder: "ગુજરાતીમાં પૂછો...",
+        welcome: "<strong>નમસ્તે! હું અર્થસખી ૨.૦ AI છું</strong> 👋 મને બજેટ, બચત, સરકારી યોજનાઓ અથવા UPI સુરક્ષા વિશે પૂછો:",
+        prompts: [
+          { label: "📊 એલોકેશન ડાયગ્નોસ્ટિક?", query: "Allocation Diagnostic શું છે?" },
+          { label: "🌱 કમ્પાઉન્ડિંગ?", query: "કમ્પાઉન્ડિંગ કેવી રીતે કામ કરે છે?" },
+          { label: "🛡️ UPI સુરક્ષા નિયમો", query: "UPI સુરક્ષાના નિયમો જણાવો" },
+          { label: "🚨 આપાતકાલીન ફંડ", query: "આપાતકાલીન ફંડ શું છે?" }
+        ]
+      },
+      ta: {
+        name: "தமிழ்",
+        speechCode: "ta-IN",
+        placeholder: "தமிழில் கேளுங்கள்...",
+        welcome: "<strong>வணக்கம்! நான் அர்த்சகி 2.0 AI</strong> 👋 பட்ஜெட், சேமிப்பு, அரசு திட்டங்கள் அல்லது UPI பாதுகாப்பு பற்றி கேளுங்கள்:",
+        prompts: [
+          { label: "📊 Allocation Diagnostic?", query: "Allocation Diagnostic என்றால் என்ன?" },
+          { label: "🌱 கூட்டு வட்டி?", query: "கூட்டு வட்டி எப்படி செயல்படுகிறது?" },
+          { label: "🛡️ UPI பாதுகாப்பு", query: "UPI பாதுகாப்பு விதிகள் என்ன?" },
+          { label: "🚨 அவசர நிதி", query: "அவசர நிதி என்றால் என்ன?" }
+        ]
+      },
+      bn: {
+        name: "বাংলা",
+        speechCode: "bn-IN",
+        placeholder: "বাংলায় জিজ্ঞাসা করুন...",
+        welcome: "<strong>নমস্কার! আমি অর্থসখী ২.০ AI</strong> 👋 বাজেট, সঞ্চয়, সরকারি প্রকল্প বা UPI নিরাপত্তা সম্পর্কে জিজ্ঞাসা করুন:",
+        prompts: [
+          { label: "📊 Allocation Diagnostic?", query: "Allocation Diagnostic কী?" },
+          { label: "🌱 কম্পাউন্ডিং?", query: "কম্পাউন্ডিং কীভাবে কাজ করে?" },
+          { label: "🛡️ UPI নিরাপত্তা", query: "UPI নিরাপত্তার নিয়মগুলো কী কী?" },
+          { label: "🚨 জরুরি তহবিল", query: "জরুরি তহবিল কী?" }
+        ]
+      }
+    };
+
+    function syncChatbotLanguage(lang) {
+      const loc = CHAT_LOCALIZATION[lang] || CHAT_LOCALIZATION.en;
+      chatLangLabel.innerText = loc.name;
+      chatInput.placeholder = loc.placeholder;
+      if (recognition) recognition.lang = loc.speechCode;
+      if (chatHistory.length === 0) renderChatbotWelcome();
+    }
+
+    function renderChatbotWelcome() {
+      const loc = CHAT_LOCALIZATION[currentLang] || CHAT_LOCALIZATION.en;
+      chatMessages.innerHTML = `
+        <div class="flex items-start gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+          <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm p-3.5 text-slate-800 shadow-sm max-w-[88%] leading-relaxed space-y-2">
+            <p>${loc.welcome}</p>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${loc.prompts.map(p => `<button type="button" onclick="quickPrompt('${p.query.replace(/'/g, "\\'")}')" class="text-[11px] bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer">${p.label}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
 
     function toggleChatWidget() { floatingChatWindow.classList.contains('hidden') ? openChatWidget() : closeChatWidget(); }
     function openChatWidget() {
@@ -2611,6 +1820,63 @@
       launcherText.innerText = translations[currentLang]?.nav_ask || 'Ask ArthSakhi';
     }
 
+    // API Key Modal
+    function toggleApiKeyModal() {
+      const m = document.getElementById('apiKeyModal');
+      document.getElementById('geminiApiKeyInput').value = localStorage.getItem('arthsakhi_gemini_api_key') || '';
+      m.classList.toggle('hidden'); m.classList.toggle('flex');
+    }
+    function saveApiKeyFromModal() {
+      const v = document.getElementById('geminiApiKeyInput').value.trim();
+      if (v) localStorage.setItem('arthsakhi_gemini_api_key', v); else localStorage.removeItem('arthsakhi_gemini_api_key');
+      updateChatBadge(); toggleApiKeyModal(); showToast(v ? 'Gemini API Key saved!' : 'Using default mode');
+    }
+    function clearSavedApiKey() {
+      localStorage.removeItem('arthsakhi_gemini_api_key');
+      updateChatBadge(); toggleApiKeyModal(); showToast('API Key cleared');
+    }
+    function updateChatBadge() {
+      const hasKey = !!(localStorage.getItem('arthsakhi_gemini_api_key') || defaultApiKey);
+      document.getElementById('chatModeBadge').innerHTML = hasKey ? '● Gemini Live AI' : '● Gemini AI + Guide';
+    }
+
+    // Voice Input (Web Speech API)
+    function initSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) { voiceBtn.style.display = 'none'; return; }
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = (CHAT_LOCALIZATION[currentLang] || CHAT_LOCALIZATION.en).speechCode;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        voiceBtn.classList.add('bg-rose-50', 'text-rose-600', 'border-rose-300', 'mic-recording');
+        voiceIcon.className = 'fa-solid fa-stop text-xs';
+        showToast('Listening... Speak now');
+      };
+      recognition.onresult = (e) => {
+        chatInput.value = e.results[0][0].transcript;
+        chatInput.focus();
+      };
+      recognition.onerror = () => { stopRecordingUI(); showToast('Could not hear clearly. Try again.'); };
+      recognition.onend = () => { stopRecordingUI(); };
+    }
+    function stopRecordingUI() {
+      isRecording = false;
+      voiceBtn.classList.remove('bg-rose-50', 'text-rose-600', 'border-rose-300', 'mic-recording');
+      voiceIcon.className = 'fa-solid fa-microphone text-xs';
+    }
+    function toggleVoiceInput() {
+      if (!recognition) return;
+      if (isRecording) recognition.stop();
+      else {
+        recognition.lang = (CHAT_LOCALIZATION[currentLang] || CHAT_LOCALIZATION.en).speechCode;
+        recognition.start();
+      }
+    }
+
+    // Fallback Educational Knowledge Reply
     function getEducationalKnowledgeReply(text) {
       const q = text.toLowerCase();
       if (q.includes('allocation') || q.includes('diagnostic')) {
@@ -2620,47 +1886,136 @@
         return "**Compounding ('Interest on Interest'):**\n\n* You earn returns on your original deposit *plus* all previously earned interest.\n* Example: ₹2,000/month for 15 years at 8% builds ~₹6.96 Lakh (₹3.60L deposit + ₹3.36L growth).\n* Try the **SIP Simulator** in Section 3!";
       }
       if (q.includes('upi') || q.includes('pin') || q.includes('otp') || q.includes('सुरक्षा') || q.includes('scam')) {
-        return "**UPI आणि डिजिटल सुरक्षा नियम:**\n\n* पैसे **मिळवण्यासाठी (Receive)** कधीही UPI PIN टाकावा लागत नाही किंवा QR कोड स्कॅन करावा लागत नाही.\n* OTP किंवा ATM PIN कोणाशीही शेअर करू नका.\n* सायबर फसवणूक झाल्यास लगेच **1930** वर कॉल करा.";
+        return "**UPI & Digital Safety Rules:**\n\n* You **NEVER** enter a UPI PIN or scan a QR code to *receive* money.\n* Never share OTPs or ATM PINs.\n* Call **1930** immediately if cyber fraud occurs.";
       }
-      if (q.includes('આપાતકાલીન') || q.includes('ગુજરાતી')) {
-        return "**આપાતકાલીન ફંડ (Emergency Fund - ગુજરાતી):**\n\n* અચાનક તબીબી ખર્ચ કે આવક બંધ થાય ત્યારે પરિવારને સુરક્ષિત રાખવા **૩ થી ૬ મહિનાના** જરૂરી ખર્ચ જેટલી રકમ અલગ સુરક્ષિત બેંક ખાતામાં રાખો.";
+      if (q.includes('emergency') || q.includes('आपातकालीन') || q.includes('आपत्कालीन') || q.includes('આપાતકાલીન') || q.includes('அவசர') || q.includes('জরুরি')) {
+        return "**Emergency Fund:**\n\n* Keep **3 to 6 months** of essential household expenses in a safe, liquid bank account or flexible FD for medical or income emergencies.";
       }
-      if (q.includes('அவசர') || q.includes('தமிழ்')) {
-        return "**அவசர நிதி (Emergency Fund - தமிழ்):**\n\n* மருத்துவச் செலவு அல்லது வருமான இழப்பு போன்ற எதிர்பாராத சூழ்நிலைகளுக்காக **3 முதல் 6 மாத** அத்தியாவசிய செலவுகளுக்கு இணையான தொகையை பாதுகாப்பான வங்கிக் கணக்கில் சேமியுங்கள்.";
-      }
-      if (q.includes('জরুরি') || q.includes('বাংলা')) {
-        return "**জরুরি তহবিল (Emergency Fund - বাংলা):**\n\n* হঠাৎ চিকিৎসা ব্যয় বা আয় বন্ধ হয়ে গেলে পরিবারকে সুরক্ষিত রাখতে **৩ থেকে ৬ মাসের** প্রয়োজনীয় খরচের সমান টাকা নিরাপদ ব্যাংক অ্যাকাউন্টে জমা রাখুন।";
-      }
-      if (q.includes('emergency') || q.includes('आपातकालीन') || q.includes('आपत्कालीन')) {
-        return "**Emergency Fund (आपातकालीन निधि):**\n\n* अचानक मेडिकल खर्च या नौकरी जाने की स्थिति के लिए **३ से ६ महीने** के जरूरी खर्च के बराबर पैसा अलग सुरक्षित बैंक खाते में रखें।";
-      }
-      if (q.includes('bachat') || q.includes('shg') || q.includes('बचत गट')) {
-        return "**Bachat Gat (Self-Help Group):**\n\n* Keep your **Personal Savings Log** separate from **Group Loan & Meeting Records** in Section 4 above.";
-      }
-      return "**ArthSakhi 6-Language Guide:**\n\n* Ask me about **Allocation Diagnostic**, **Compounding**, **50/30/20 Budget**, **Emergency Fund**, **Bachat Gat**, **Govt Schemes**, or **UPI Safety** in English, मराठी, हिंदी, ગુજરાતી, தமிழ், or বাংলা!";
+      return "**ArthSakhi 6-Language Guide:**\n\n* Ask me about **Allocation Diagnostic**, **Compounding**, **50/30/20 Budget**, **Emergency Fund**, **Bachat Gat**, **Govt Schemes**, or **UPI Safety**!";
     }
 
-    function handleChatSubmit(e) {
+    function escapeHtml(str) { const d = document.createElement('div'); d.innerText = str; return d.innerHTML; }
+    function formatBotResponse(text) {
+      let safe = escapeHtml(text)
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>');
+      return safe.replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
+    }
+    function copyBotMessage(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast('Response copied!'); } catch(e) {}
+      document.body.removeChild(ta);
+    }
+
+    function appendChatMessage(sender, text) {
+      const wrapper = document.createElement('div');
+      if (sender === 'user') {
+        wrapper.className = 'flex justify-end';
+        wrapper.innerHTML = `<div class="bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 max-w-[82%] leading-relaxed">${escapeHtml(text)}</div>`;
+      } else {
+        wrapper.className = 'flex items-start gap-2.5';
+        const avatar = document.createElement('div');
+        avatar.className = 'w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5';
+        avatar.innerHTML = '<i class="fa-solid fa-hand-holding-dollar"></i>';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'bg-white border border-slate-200 rounded-2xl rounded-tl-sm p-3.5 shadow-sm max-w-[85%] leading-relaxed';
+        bubble.innerHTML = `<div>${formatBotResponse(text)}</div>`;
+
+        const footer = document.createElement('div');
+        footer.className = 'pt-2 mt-2 border-t border-slate-100 flex justify-end';
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'text-[10px] text-slate-400 hover:text-emerald-700 flex items-center gap-1 cursor-pointer';
+        copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy';
+        copyBtn.onclick = () => copyBotMessage(text);
+        footer.appendChild(copyBtn);
+        bubble.appendChild(footer);
+
+        wrapper.appendChild(avatar);
+        wrapper.appendChild(bubble);
+      }
+      chatMessages.appendChild(wrapper);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    async function callGeminiChat(userMessage) {
+      const activeKey = (localStorage.getItem('arthsakhi_gemini_api_key') || defaultApiKey).trim();
+      const targetLangName = (CHAT_LOCALIZATION[currentLang] || CHAT_LOCALIZATION.en).name;
+      const systemPrompt = `You are 'ArthSakhi', a warm, beginner-first financial literacy mentor for women and students in India.
+CRITICAL LANGUAGE RULE: Always respond in ${targetLangName}.
+RULES:
+1. Explain core concepts simply before details, using Indian financial context (₹, UPI, SSY, PPF, SIP, Bachat Gat/SHG).
+2. Keep responses concise, structured with **bold** terms and bullet points.
+3. Never recommend specific commercial stocks or guarantee returns; keep all guidance strictly educational.`;
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${activeKey}`;
+      let delay = 1000;
+      for (let attempt = 0; attempt <= 3; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: chatHistory,
+              systemInstruction: { parts: [{ text: systemPrompt }] }
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (txt) return txt;
+          }
+          if ((res.status === 429 || res.status >= 500) && attempt < 3) {
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          return getEducationalKnowledgeReply(userMessage);
+        } catch (err) {
+          if (attempt < 3) {
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          return getEducationalKnowledgeReply(userMessage);
+        }
+      }
+    }
+
+    async function handleChatSubmit(e) {
       if (e) e.preventDefault();
       const msg = chatInput.value.trim();
-      if (!msg) return;
-      const uDiv = document.createElement('div');
-      uDiv.className = 'flex justify-end';
-      uDiv.innerHTML = `<div class="bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 max-w-[82%]">${msg.replace(/</g, '&lt;')}</div>`;
-      chatMessages.appendChild(uDiv);
-      chatInput.value = '';
+      if (!msg || isGenerating) return;
 
-      setTimeout(() => {
-        const reply = getEducationalKnowledgeReply(msg)
-          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-          .replace(/\*(.*?)\*/g, '<em>$1</em>')
-          .replace(/\n/g, '<br>');
-        const bDiv = document.createElement('div');
-        bDiv.className = 'flex items-start gap-2.5';
-        bDiv.innerHTML = `<div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5"><i class="fa-solid fa-hand-holding-dollar"></i></div><div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm p-3.5 shadow-sm max-w-[85%] leading-relaxed">${reply}</div>`;
-        chatMessages.appendChild(bDiv);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-      }, 300);
+      isGenerating = true;
+      chatInput.value = '';
+      chatInput.disabled = true;
+      chatSubmitBtn.disabled = true;
+
+      appendChatMessage('user', msg);
+      chatHistory.push({ role: 'user', parts: [{ text: msg }] });
+
+      const typingId = 'typing_' + Date.now();
+      const ind = document.createElement('div');
+      ind.id = typingId;
+      ind.className = 'flex items-start gap-2.5';
+      ind.innerHTML = `<div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-[11px] flex-shrink-0 mt-0.5"><i class="fa-solid fa-hand-holding-dollar"></i></div><div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 typing-dot"></span><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 typing-dot"></span><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 typing-dot"></span></div>`;
+      chatMessages.appendChild(ind);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      const reply = await callGeminiChat(msg);
+      document.getElementById(typingId)?.remove();
+
+      chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+      appendChatMessage('bot', reply);
+
+      isGenerating = false;
+      chatInput.disabled = false;
+      chatSubmitBtn.disabled = false;
+      chatInput.focus();
     }
 
     function quickPrompt(txt) {
@@ -2670,7 +2025,10 @@
     }
 
     function clearChatHistory() {
-      chatMessages.innerHTML = '<div class="p-3 bg-white rounded-xl border text-xs">Chat cleared! Ask any financial question in English, मराठी, हिंदी, ગુજરાતી, தமிழ், or বাংলা.</div>';
+      if (isGenerating) return;
+      chatHistory = [];
+      renderChatbotWelcome();
+      showToast('Chat cleared');
     }
 
     // ---------- INITIALIZE ALL MODULES ON LOAD ----------
@@ -2687,6 +2045,9 @@
       renderSchemes('all');
       calcBusinessProfit();
       renderQuiz();
+      syncChatbotLanguage(currentLang);
+      initSpeechRecognition();
+      updateChatBadge();
     };
   </script>
 </body>
